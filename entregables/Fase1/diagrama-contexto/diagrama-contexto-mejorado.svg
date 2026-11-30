@@ -64,15 +64,15 @@
   <!-- 6. Mantenimiento <-> UGV -->
   <path d="M 650 600 L 650 760" fill="none" stroke="#15803d" stroke-width="2.5" marker-start="url(#arrow-mat)"/>
   <rect x="555" y="660" width="190" height="34" rx="5" fill="#fef2f2" stroke="#c8382a" stroke-width="1"/>
-  <text x="650" y="674" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">[MAT/PWR] Combustible y Recarga</text>
-  <text x="650" y="687" text-anchor="middle" font-size="9.5" fill="#b91c1c">[INFO] Diagnosis BITE / Logs misión</text>
+  <text x="650" y="674" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b91c1c">[MAT/PWR] Biocombustible 100% / Recarga</text>
+  <text x="650" y="687" text-anchor="middle" font-size="9.5" fill="#b91c1c">[INFO] Diagnosis / Logs misión (RGEN-11)</text>
 
   <!-- 7. Terreno <-> UGV -->
   <path d="M 550 540 C 470 600, 390 660, 280 705" fill="none" stroke="#15803d" stroke-width="2.5" marker-end="url(#arrow-mat)"/>
   <path d="M 280 690 C 400 640, 480 580, 560 525" fill="none" stroke="#15803d" stroke-width="2.5" marker-end="url(#arrow-mat)"/>
   <rect x="330" y="605" width="180" height="34" rx="5" fill="#fefce8" stroke="#b45309" stroke-width="1"/>
   <text x="420" y="619" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">[MAT] Tracción, Pendientes ≥60%</text>
-  <text x="420" y="632" text-anchor="middle" font-size="9.5" fill="#b45309">Agresión ambiental (-20 a +50°C)</text>
+  <text x="420" y="632" text-anchor="middle" font-size="9.5" fill="#b45309">Vadeo ≥0,75 m · Clima hasta −30 °C</text>
 
   <!-- 8. Obstáculos -> UGV -->
   <path d="M 280 475 L 530 475" fill="none" stroke="#1a4f8a" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arrow-info)"/>
@@ -91,12 +91,12 @@
   <g filter="url(#core-shadow)">
     <circle cx="650" cy="480" r="115" fill="#1b4326" stroke="#2d6a3f" stroke-width="6"/>
     <circle cx="650" cy="480" r="105" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="4,4" opacity="0.6"/>
-    <text x="650" y="445" text-anchor="middle" font-size="13" font-weight="700" fill="#a3e635" letter-spacing="1">SISTEMA DE INTERÉS</text>
-    <text x="650" y="472" text-anchor="middle" font-size="20" font-weight="900" fill="#ffffff" letter-spacing="0.5">SISTEMA UGV</text>
+    <text x="650" y="445" text-anchor="middle" font-size="13" font-weight="700" fill="#a3e635" letter-spacing="1">PLATAFORMA CENTRAL</text>
+    <text x="650" y="472" text-anchor="middle" font-size="18.5" font-weight="900" fill="#ffffff" letter-spacing="0.5">PLATAFORMA UGV</text>
     <text x="650" y="495" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">(Lote 1 - Ruedas)</text>
     <line x1="575" y1="508" x2="725" y2="508" stroke="#ffffff" stroke-width="1" opacity="0.4"/>
     <text x="650" y="525" text-anchor="middle" font-size="10" fill="#cbd5e1">Barcaza · Propulsión Híbrida</text>
-    <text x="650" y="540" text-anchor="middle" font-size="10" fill="#cbd5e1">Autonomía · Puntos Interfaz PI</text>
+    <text x="650" y="540" text-anchor="middle" font-size="10" fill="#cbd5e1">Autonomía · Interfaces PI-1..4</text>
   </g>
 
   <!-- ACTORES EXTERNOS (CAJAS PERIMETRALES) -->
@@ -106,9 +106,9 @@
     <rect x="50" y="150" width="230" height="85" rx="10" fill="#ffffff" stroke="#1a4f8a" stroke-width="2.5"/>
     <rect x="50" y="150" width="230" height="26" rx="10" fill="#e8f0fb"/>
     <text x="165" y="168" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1a4f8a">MANDO Y CONTROL</text>
-    <text x="165" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#0d1117">Puesto de Mando (PMP)</text>
-    <text x="165" y="213" text-anchor="middle" font-size="11" fill="#4b5563">y Operador de Misión</text>
-    <text x="165" y="227" text-anchor="middle" font-size="9" font-weight="600" fill="#1a4f8a">RGEN-01 · ROPE-01/02 · RPdO-01</text>
+    <text x="165" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#0d1117">Puesto de Mando (PMP/CPT)</text>
+    <text x="165" y="213" text-anchor="middle" font-size="11" fill="#4b5563">y Operadores de Misión</text>
+    <text x="165" y="227" text-anchor="middle" font-size="9" font-weight="600" fill="#1a4f8a">RGEN-01 · ROPE-01..03 · RPdO-01..06</text>
   </g>
 
   <!-- Actor 2: Satélites GNSS / SATCOM -->
@@ -118,7 +118,7 @@
     <text x="650" y="108" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1a4f8a">NAVEGACIÓN Y ESPACIO</text>
     <text x="650" y="134" text-anchor="middle" font-size="14" font-weight="700" fill="#0d1117">Constelaciones Satelitales</text>
     <text x="650" y="151" text-anchor="middle" font-size="11" fill="#4b5563">GNSS / SATCOM (BLOS ≥20 km)</text>
-    <text x="650" y="164" text-anchor="middle" font-size="9" font-weight="600" fill="#1a4f8a">RNAP-01 · RCOM-01c · RCOM-02</text>
+    <text x="650" y="164" text-anchor="middle" font-size="9" font-weight="600" fill="#1a4f8a">RNAV-01 · RCOM-01c · RCOM-02</text>
   </g>
 
   <!-- Actor 3: UAV de Apoyo -->
@@ -127,7 +127,7 @@
     <rect x="980" y="150" width="240" height="26" rx="10" fill="#eef6ee"/>
     <text x="1100" y="168" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2d6a3f">APOYO AÉREO</text>
     <text x="1100" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#0d1117">UAV de Apoyo Orgánico</text>
-    <text x="1100" y="213" text-anchor="middle" font-size="11" fill="#4b5563">Modo Cautivo Virtual / Aéreo</text>
+    <text x="1100" y="213" text-anchor="middle" font-size="11" fill="#4b5563">Modo Cautivo Virtual / Teleoperado</text>
     <text x="1100" y="227" text-anchor="middle" font-size="9" font-weight="600" fill="#2d6a3f">ROPE-04 · RLT1-13 (CP-09)</text>
   </g>
 
@@ -137,9 +137,9 @@
     <rect x="980" y="430" width="250" height="26" rx="10" fill="#eef6ee"/>
     <text x="1105" y="448" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2d6a3f">MODULARIDAD FUNCIONAL</text>
     <text x="1105" y="475" text-anchor="middle" font-size="14" font-weight="700" fill="#0d1117">Cargas de Pago Modulares</text>
-    <text x="1105" y="493" text-anchor="middle" font-size="11" fill="#4b5563">CP-01..13 (RWS, ISTAR, MEDEVAC)</text>
-    <text x="1105" y="509" text-anchor="middle" font-size="9.5" fill="#4b5563">Puntos de Interfaz PI-1, PI-2, PI-3</text>
-    <text x="1105" y="521" text-anchor="middle" font-size="9" font-weight="600" fill="#2d6a3f">RGEN-02 · RLT1-13</text>
+    <text x="1105" y="493" text-anchor="middle" font-size="11" fill="#4b5563">CP-01..14 (Oblig. + ISTAR/Log/MEDEVAC)</text>
+    <text x="1105" y="509" text-anchor="middle" font-size="9.5" fill="#4b5563">Puntos de Interfaz PI-1 a PI-4</text>
+    <text x="1105" y="521" text-anchor="middle" font-size="9" font-weight="600" fill="#2d6a3f">RGEN-02 · RGEN-28 · RLT1-12..14</text>
   </g>
 
   <!-- Actor 5: Otros UxV / UGV Ligeros -->
