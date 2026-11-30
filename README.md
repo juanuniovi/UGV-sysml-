@@ -41,6 +41,29 @@ Modelos/
 └── 11_vistas.sysml              <- Diferentes tipos de visualización del modelo, se ven con VSCode/Spec42
 ```
 
+### Responsables oficiales de `Modelos/*.sysml`
+
+Equipo operativo (5 integrantes): Juan (`@juanuniovi`), José Escobedo (`@josescobedov`), César Bobes (`@cesarbobes`), Eloy Suárez Costales (`@EloySuarezCostales`) y Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`). La fuente canónica y las reglas de coordinación entre subsistemas se mantienen en [`AGENTS.md`](AGENTS.md).
+
+| Archivo (`Modelos/`) | Responsable oficial |
+| :--- | :--- |
+| `00_tipos_base.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `01_barcaza.sysml` | José Escobedo (`@josescobedov`) |
+| `02_tren_rodaje.sysml` | José Escobedo (`@josescobedov`) |
+| `03_planta_motriz.sysml` | César Bobes (`@cesarbobes`) |
+| `04_1_control.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `04_2_navegacion.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `04_3_iluminacion.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `05_comunicaciones.sysml` | Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`) |
+| `06_estaciones_control.sysml` | Juan (`@juanuniovi`) |
+| `07_uav_cenital.sysml` | Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`) |
+| `08_cargas_pago.sysml` | Juan (`@juanuniovi`) |
+| `09_sistema_ugv.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `10_comportamiento.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `11_vistas.sysml` | **Compartido (equipo)** en cabecera *(sin coordinador de referencia)* + vistas propias por responsable |
+
+> 📋 **Hoja de ruta activa (cierre Fases 1–2 previo a Fase 3):** ver [`docs/plan_cierre_fases_1_2.md`](docs/plan_cierre_fases_1_2.md) y los *issues* `#23`–`#28`.
+
 
 
 ## 3. Topología de Conexiones (Internal Block Diagram - IBD)
