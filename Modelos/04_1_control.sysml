@@ -102,6 +102,10 @@ package SubsistemaControl {
     part def ComputadorAutonomia {
         doc /* Computador de navegacion autonoma en ROS 2 compuesto por Fusion y Estado, Planificacion y Evaluacion, y Supervisor de Seguridad (ROPE-05, RGEN-17) */
         attribute submodoActivo : SubmodoNavegacionAutonoma;
+        attribute masaKg : Masa;
+        attribute potenciaConsumoWatts : Potencia;
+        attribute frecuenciaPlanificacionHz : Real;
+        attribute tiempoRespuestaWatchdogMs : Real;
 
         part subsistemaFusionEstado : SubsistemaFusionEstado;
         part subsistemaPlanificacionEvaluacion : SubsistemaPlanificacionEvaluacion;
@@ -132,6 +136,9 @@ package SubsistemaControl {
         doc /* Modulo de frenado automatico progresivo ante riesgo de colision con inhabilitacion manual frente a senuelos (RGEN-17) */
         attribute frenadoProgresivoActivo : Boolean;
         attribute frenadoAutomaticoHabilitado : Boolean;
+        attribute masaKg : Masa;
+        attribute tiempoReaccionFrenadoMs : Real;
+        attribute tasaDesaceleracionMaxMs2 : Real;
         port entradaConsigna : ~PuertoConsignaAutonomia;
         port controlInhabilitacionManual : DataBusPort;
         port salidaActuacion : DataBusPort;
@@ -173,6 +180,8 @@ package SubsistemaControl {
     // --- Bloque Principal del Subsistema 4.1 de Control ---
     part def SistemaControl {
         doc /* Ensamblaje del computador de autonomia, gobierno de control y modulo de frenado de seguridad (ROPE-01, ROPE-05, RGEN-09, RGEN-17) */
+        attribute masaTotalKg : Masa;
+        attribute potenciaConsumoWatts : Potencia;
         attribute modoDeteccionComandado : ModoDeteccionObstaculos;
         attribute modoOperacionComandado : ModoOperacionConduccion;
         attribute submodoAutonomiaComandado : SubmodoNavegacionAutonoma;
