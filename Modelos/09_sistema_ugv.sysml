@@ -48,37 +48,37 @@ package SistemaUGV {
     requirement def ReqAutonomiaTotalPlataforma {
         subject ugv : PlataformaUGV;
         doc /* La autonomia total del UGV sera de al menos 8 horas de funcionamiento o 400 km (RGEN-14). */
-        require constraint { ugv.autonomiaTotalHoras >= 8.0 and ugv.autonomiaTotalKm >= 400.0 }
+        require constraint { ugv.autonomiaTotalHoras >= 8.0 or ugv.autonomiaTotalKm >= 400.0 }
     }
 
     requirement def ReqAutonomiaModoElectrico {
         subject ugv : PlataformaUGV;
         doc /* La autonomia del UGV funcionando en modo puramente electrico sigiloso sera de al menos 2 horas o 100 km (RGEN-15). */
-        require constraint { ugv.autonomiaElectricaHoras >= 2.0 and ugv.autonomiaElectricaKm >= 100.0 }
+        require constraint { ugv.autonomiaElectricaHoras >= 2.0 or ugv.autonomiaElectricaKm >= 100.0 }
     }
 
     requirement def ReqConcepcionNativaNoTripulada {
         subject soi : SistemaUGVPesadoDual;
         doc /* Plataforma concebida desde el inicio como robot autonomo sin habitaculo de tripulacion, gobernada y supervisada remotamente desde el Puesto de Mando Portable (RGEN-01, RGEN-04). */
-        require constraint { true }
+        require constraint { soi.esNativoNoTripulado and soi.gobiernoRemotoPMP }
     }
 
     requirement def ReqResistenciaAmbiental {
         subject ugv : PlataformaUGV;
-        doc /* Resistencia del UGV y sus subsistemas frente a agentes ambientales extremos: temperatura, lluvia, humedad, corrosion y radiacion solar (RGEN-06). */
-        require constraint { true }
+        doc /* Resistencia del UGV y sus subsistemas frente a agentes ambientales extremos: temperatura (hasta -30 C en tormentas invernales), lluvia, humedad, corrosion y radiacion solar (RGEN-06, Anexo I §6). */
+        require constraint { ugv.resistenteAgentesAmbientales and ugv.tempMinOperacionC <= -30.0 }
     }
 
     requirement def ReqEstibaTransporteEstrategico {
         subject ugv : PlataformaUGV;
         doc /* Puntos de amarre y estiba dimensionados para aerotransporte en ala fija segun STANAG 3400 y transporte terrestre segun UNE-EN 12195 (RGEN-24, RGEN-25). */
-        require constraint { true }
+        require constraint { ugv.estibaAereaSTANAG3400 and ugv.estibaTerrestreUNE12195 }
     }
 
     requirement def ReqEstabilidadPuntosInterfaz {
         subject ugv : PlataformaUGV;
         doc /* Los puntos de interfaz mecanicos, electricos y logicos no comprometeran la estabilidad del UGV ni con carga de pago acoplada ni sin ella (RGEN-28, RGEN-29). */
-        require constraint { true }
+        require constraint { ugv.estabilidadPreservadaConYSinCarga }
     }
 
     // --- Definicion del vehiculo terrestre base ---
@@ -87,12 +87,17 @@ package SistemaUGV {
         attribute masaOrdenMisionKg : Masa;
         attribute capacidadCargaUtilKg : Masa;
         attribute capacidadArrastreRemolqueKg : Masa;
-        attribute velocidadRemolcadoKmh : Real;
-        attribute profundidadVadeoM : Real;
-        attribute autonomiaTotalHoras : Real;
-        attribute autonomiaTotalKm : Real;
-        attribute autonomiaElectricaHoras : Real;
-        attribute autonomiaElectricaKm : Real;
+        attribute velocidadRemolcadoKmh : Velocidad;
+        attribute profundidadVadeoM : Longitud;
+        attribute autonomiaTotalHoras : Tiempo;
+        attribute autonomiaTotalKm : Longitud;
+        attribute autonomiaElectricaHoras : Tiempo;
+        attribute autonomiaElectricaKm : Longitud;
+        attribute resistenteAgentesAmbientales : Boolean;
+        attribute tempMinOperacionC : Temperatura;
+        attribute estibaAereaSTANAG3400 : Boolean;
+        attribute estibaTerrestreUNE12195 : Boolean;
+        attribute estabilidadPreservadaConYSinCarga : Boolean;
 
         part barcaza : BarcazaEstructural;
         part rodaje : TrenRodajeRuedas;
@@ -152,6 +157,8 @@ package SistemaUGV {
     // --- Sistema de Interes Completo (SoI) ---
     part def SistemaUGVPesadoDual {
         doc /* SoI completo contratado: Vehiculo + Puesto Mando + CPT + UAV + Carga de Pago */
+        attribute esNativoNoTripulado : Boolean;
+        attribute gobiernoRemotoPMP : Boolean;
 
         part vehiculo : PlataformaUGV;
         part puestoMando : PuestoMandoPortable;
