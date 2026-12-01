@@ -20,11 +20,12 @@ A continuación se muestra el diagrama básico de arquitectura física y funcion
 
 ## 2. Estructura de Archivos (en `Modelos/`)
 
-El modelo se distribuye en **14 archivos SysML v2 independientes** (10 de subsistemas y 4 de soporte), cada uno con su propio espacio de nombres (`package`) y enlazados mediante directivas de importación (`private import`):
+El modelo se distribuye en **15 archivos SysML v2 independientes** (10 de subsistemas y 5 de soporte/problema), cada uno con su propio espacio de nombres (`package`) y enlazados mediante directivas de importación (`private import`):
 
 ```text
 Modelos/
 ├── 00_tipos_base.sysml          <- Magnitudes físicas (Masa, Potencia) y puertos estándar (Mecánico, Potencia, Bus, RF)
+├── 00_problema.sysml            <- Dominio del Problema (Fases 1-2): necesidades SN-*, contexto caja negra, casos de uso, subsistemas conceptuales y MoEs globales
 ├── 01_barcaza.sysml             <- Barcaza estructural, chasis en V, cabestrante y anclajes (RGEN-03, RGEN-10, RGEN-23/26, RLT1-06)
 ├── 02_tren_rodaje.sysml         <- Tren de ruedas independientes, suspensión regulable y servodirección (RLT1-01..05)
 ├── 03_planta_motriz.sysml       <- Planta híbrida: biocombustible 100%, baterías silenciosas y exportación 120kW (RGEN-11..19)
@@ -48,6 +49,7 @@ Equipo operativo (5 integrantes): Juan (`@juanuniovi`), José Escobedo (`@josesc
 | Archivo (`Modelos/`) | Responsable oficial |
 | :--- | :--- |
 | `00_tipos_base.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `00_problema.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
 | `01_barcaza.sysml` | José Escobedo (`@josescobedov`) |
 | `02_tren_rodaje.sysml` | José Escobedo (`@josescobedov`) |
 | `03_planta_motriz.sysml` | César Bobes (`@cesarbobes`) |

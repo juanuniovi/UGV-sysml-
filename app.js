@@ -66,6 +66,13 @@ const ARCHIVOS_REPOSITORIO = [
     tipo: "SysML v2"
   },
   {
+    path: "Modelos/00_problema.sysml",
+    categoria: "Modelos/",
+    descripcion: "Dominio del Problema (Fases 1-2): necesidades SN-*, contexto caja negra, casos de uso, subsistemas conceptuales y MoEs globales",
+    autorId: "equipo",
+    tipo: "SysML v2"
+  },
+  {
     path: "Modelos/01_barcaza.sysml",
     categoria: "Modelos/",
     descripcion: "Barcaza estructural, chasis en V, cabestrante y anclajes (RGEN-03, RGEN-10, RGEN-23/26, RLT1-06)",

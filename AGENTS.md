@@ -52,6 +52,7 @@ Equipo operativo (5 integrantes): Juan (`@juanuniovi`), José Escobedo (`@josesc
 | Archivo (`Modelos/`) | Responsable oficial |
 | :--- | :--- |
 | `00_tipos_base.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `00_problema.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
 | `01_barcaza.sysml` | José Escobedo (`@josescobedov`) |
 | `02_tren_rodaje.sysml` | José Escobedo (`@josescobedov`) |
 | `03_planta_motriz.sysml` | César Bobes (`@cesarbobes`) |
@@ -74,7 +75,7 @@ Equipo operativo (5 integrantes): Juan (`@juanuniovi`), José Escobedo (`@josesc
    - opcionalmente, una sugerencia de solución, dejando claro que la decisión es del responsable.
 3. No publiques el *issue* sin la confirmación del usuario.
 4. Mientras el *issue* esté abierto, registra la dependencia en `proposal.md` (con su número) y deja fuera de `tasks.md` cualquier tarea sobre el archivo ajeno.
-5. Los archivos compartidos (`00_tipos_base.sysml`, `09_sistema_ugv.sysml`, `10_comportamiento.sysml`, la cabecera de `11_vistas.sysml`, `AGENTS.md` y `openspec/config.yaml`) pertenecen de forma colectiva al equipo **sin coordinador de referencia individual**: se proponen por *issue* o propuesta OpenSpec acordada y no se modifican sin el acuerdo del equipo.
+5. Los archivos compartidos (`00_tipos_base.sysml`, `00_problema.sysml`, `09_sistema_ugv.sysml`, `10_comportamiento.sysml`, la cabecera de `11_vistas.sysml`, `AGENTS.md` y `openspec/config.yaml`) pertenecen de forma colectiva al equipo **sin coordinador de referencia individual**: se proponen por *issue* o propuesta OpenSpec acordada y no se modifican sin el acuerdo del equipo.
 
 Excepciones:
 - Cada responsable puede editar y añadir sus propias vistas en `11_vistas.sysml`, usando nombres cualificados en `expose` en lugar de añadir `import` a la cabecera compartida.
