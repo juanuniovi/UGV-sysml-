@@ -45,3 +45,52 @@ El paquete `SubsistemaNavegacion` en `Modelos/04_2_navegacion.sysml` SHALL defin
 #### Scenario: Detección y evasión de obstáculos en modo autónomo
 - **WHEN** el UGV opera en modo `AUTÓNOMO` en modo de detección `NORMAL` o `SIGILOSO`
 - **THEN** `moduloDeteccionEvasion` fusiona el entorno y emite `salidaObstaculos` permitiendo el recálculo de trayectorias y maniobras de evasión, quedando satisfecho formalmente `ReqDeteccionEvasionObstaculos` (`ROPE-06`)
+
+### Requirement: Medidas de Eficacia (MoEs) cuantitativas de SistemaNavegacion
+El paquete `SubsistemaNavegacion` en `Modelos/04_2_navegacion.sysml` SHALL incorporar atributos cuantitativos (MoEs) con tipos de `TiposBase` y `ScalarValues` en `SistemaNavegacion`, sensores radiantes, cámaras, `OdometriaVisualInercialVIO` y `ModuloDeteccionEvasion` para soportar balances de masa, consumo eléctrico y prestaciones de percepción, fusión y navegación sin GNSS.
+
+#### Scenario: Atributos MoE en SistemaNavegacion, percepción y odometría VIO
+- **WHEN** se inspeccionan los bloques de `SubsistemaNavegacion`
+- **THEN** `SistemaNavegacion` expone `masaTotalKg : Masa` y `potenciaConsumoWatts : Potencia`; `SensorLidar` y `SensorRadar` exponen `masaKg : Masa`, `potenciaConsumoWatts : Potencia` y `alcanceDeteccionMetros : Longitud` (además de `frecuenciaMuestreoHz : Real` en `SensorLidar`); `CamarasOpticas360`, `CamaraLateralImplementos` y `CamaraTermicaNocturna` exponen `masaKg : Masa` y `potenciaConsumoWatts : Potencia` (con `anguloCoberturaDeg : Real = 360.0` y `alcanceProfundidadMetros : Longitud` en `CamarasOpticas360`, y `alcanceDeteccionMetros : Longitud` en `CamaraTermicaNocturna`); `OdometriaVisualInercialVIO` expone `masaKg : Masa`, `potenciaConsumoWatts : Potencia`, `derivaPosicionPorcentaje : Real` y `frecuenciaActualizacionHz : Real`; y `ModuloDeteccionEvasion` expone `latenciaFusionMs : Real` y `margenSeguridadObstaculoMetros : Longitud`
+
+### Requirement: Arquitectura lógica de 8 cámaras en SubsistemaCamaras (RGEN-20, RGEN-22)
+El paquete `SubsistemaNavegacion` en `Modelos/04_2_navegacion.sysml` SHALL detallar `SubsistemaCamaras` con 8 cámaras lógicas: 2 laterales (`camaraLateralIzquierda`, `camaraLateralDerecha`), 2 térmicas (`camaraTermicaDelantera`, `camaraTermicaTrasera`) y 4 ópticas en esquina (`camaraEsquinaDelanteraIzquierda`, `camaraEsquinaDelanteraDerecha`, `camaraEsquinaTraseraIzquierda`, `camaraEsquinaTraseraDerecha`) para visión 360° en profundidad.
+
+#### Scenario: Composición lógica de 8 cámaras en SubsistemaCamaras
+- **WHEN** se inspecciona `SubsistemaNavegacion::SubsistemaCamaras`
+- **THEN** contiene 2 instancias de `CamaraLateralImplementos`, 2 instancias de `CamaraTermicaNocturna` (delantera y trasera) y 4 instancias de `CamaraOpticaEsquina` (una por esquina del UGV), con trazabilidad `dependency` hacia los bloques conceptuales de Fase 1
+
+### Requirement: Puertos, flujos tipados y conexiones de las 8 cámaras
+Cada cámara lógica en `SubsistemaCamaras` SHALL exponer puertos tipados con flujo, unidad y dirección explícitos (`puertoVideo : PuertoVideoOptico`, `salidaVideoComms : DataBusPort` y `powerInput : ElectricalPowerPort`), enlazando las 4 cámaras de esquina y las 2 laterales con `salidaOptica`, las 2 térmicas con `salidaTermica`, y las 8 cámaras con `salidaVideoTeleoperacion`.
+
+#### Scenario: Flujos y conexiones internas de SubsistemaCamaras
+- **WHEN** se inspeccionan los puertos y enlaces de `SubsistemaCamaras`
+- **THEN** `DatosVideoCamaras` define tipo, resolución/tasa y unidad explícita, `SubsistemaCamaras` expone `powerInput : ElectricalPowerPort` distribuido a las 8 cámaras, y todas las salidas quedan conectadas a `salidaOptica`, `salidaTermica` y `salidaVideoTeleoperacion`
+
+### Requirement: Requisitos de sistema verificables SR-CAM trazados a Fase 1
+El paquete `SubsistemaNavegacion` SHALL definir `SysReq` localmente y formalizar requisitos `SR-CAM-* : SysReq` con redacción `"shall"`, metadatos (`pliego`, `prioridad`, `verificacion`), `require constraint` verificable, `dependency` de derivación 1:1 hacia una necesidad de Fase 1, `dependency` de refinamiento hacia elementos del problema y `satisfy` único en `SubsistemaCamaras`.
+
+#### Scenario: Verificabilidad y trazabilidad de requisitos SR-CAM-*
+- **WHEN** se inspeccionan los requisitos `SR-CAM-*` en `SubsistemaNavegacion`
+- **THEN** cada `SR-CAM-*` declara `pliego`, `prioridad`, `verificacion`, una restricción cuantitativa sobre atributos tipados de `SubsistemaCamaras`, una única dependencia de derivación hacia `ReqConcienciaSituacionalVisionSensores` (`RGEN-22`) o `ReqConscienciaSituacionalIluminacion360` (`RGEN-20`), al menos una dependencia de refinamiento y una única cláusula `satisfy` en `SubsistemaCamaras`
+
+### Requirement: Arquitectura lógica de 2 radares 4D y 1 LiDAR 3D superior en SubsistemaSensores (RGEN-09, ROPE-06)
+El paquete `SubsistemaNavegacion` en `Modelos/04_2_navegacion.sysml` SHALL detallar `SubsistemaSensores` con 2 radares 4D (`radar4DDelantero`, `radar4DTrasero` : `SensorRadar4D`) y 1 LiDAR 3D superior (`lidar3DSuperior` : `SensorLidar3D`) para generación de mapas 360°, manteniendo `transductoresRodaje` y trazabilidad `dependency` hacia `SensorRadar` y `SensorLidar`.
+
+#### Scenario: Composición lógica de sensores radiantes en SubsistemaSensores
+- **WHEN** se inspecciona `SubsistemaNavegacion::SubsistemaSensores`
+- **THEN** contiene `radar4DDelantero`, `radar4DTrasero` (con percepción 4D de distancia, acimut, elevación y velocidad radial) y `lidar3DSuperior` (con cobertura horizontal 360° para generación de mapas 3D), además de `transductoresRodaje`
+
+### Requirement: Flujos tipados, alimentación y control sigiloso en SubsistemaSensores
+`DatosLidar` y `DatosRadar` SHALL declarar atributos tipados de percepción 3D/4D con unidades explícitas, y `SubsistemaSensores` SHALL distribuir `powerInput : ElectricalPowerPort` y `controlModoDeteccion : DataBusPort` a los 3 sensores radiantes, manteniendo intactas las salidas `salidaLidar`, `salidaRadar` y `salidaEstadoRodaje`.
+
+#### Scenario: Enlaces de datos, potencia y modo sigiloso en SubsistemaSensores
+- **WHEN** se inspeccionan los puertos y conexiones de `SubsistemaSensores`
+- **THEN** `radar4DDelantero`, `radar4DTrasero` y `lidar3DSuperior` reciben alimentación desde `powerInput` y orden de inhibición desde `controlModoDeteccion`, y entregan sus flujos tipados hacia `salidaRadar` y `salidaLidar`
+
+### Requirement: Requisitos de sistema verificables SR-SEN trazados a Fase 1
+El paquete `SubsistemaNavegacion` SHALL formalizar requisitos `SR-SEN-* : SysReq` con redacción `"shall"`, metadatos (`pliego`, `prioridad`, `verificacion`), `require constraint` verificable sobre `SubsistemaSensores`, derivación 1:1 a Fase 1, refinamiento a los bloques conceptuales y `satisfy` único en `SubsistemaSensores`.
+
+#### Scenario: Verificabilidad y trazabilidad de requisitos SR-SEN-*
+- **WHEN** se inspeccionan los requisitos `SR-SEN-*` en `SubsistemaNavegacion`
+- **THEN** cada `SR-SEN-*` declara `pliego`, `prioridad`, `verificacion`, una restricción cuantitativa sobre `SubsistemaSensores`, una única dependencia de derivación hacia `ReqDeteccionObstaculosModoSigiloso` (`RGEN-09`) o `ReqDeteccionEvasionObstaculos` (`ROPE-06`), al menos una dependencia de refinamiento y una única cláusula `satisfy` en `SubsistemaSensores`
