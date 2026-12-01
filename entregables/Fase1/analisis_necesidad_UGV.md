@@ -160,4 +160,4 @@ El diagrama de contexto operacional (interacciones `[INFO]`, `[PWR]` y `[MAT]` e
 | :--- | :--- | :--- |
 | Ficha de Análisis de la Necesidad (alcance, frontera, *stakeholders*, `SN-*`, `MoE-*` y misiones) | Markdown | [`entregables/Fase1/analisis_necesidad_UGV.md`](analisis_necesidad_UGV.md) |
 | Diagrama de Contexto Operacional (Mermaid + tabla de flujos + SVG) | Markdown / SVG | [`entregables/Fase1/diagrama-contexto/diagrama-contexto-mejorado.md`](diagrama-contexto/diagrama-contexto-mejorado.md) |
-| Formalización en SysML v2 del Dominio del Problema (*siguiente paso del Issue `#23`*) | SysML v2 | `Modelos/00_problema.sysml` *(pendiente)* |
+| Formalización en SysML v2 del Dominio del Problema (`package Problema`) | SysML v2 | [`Modelos/00_problema.sysml`](../../Modelos/00_problema.sysml) |

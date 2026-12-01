@@ -195,5 +195,18 @@ package VistasUGV {
         expose SistemaUGV::SistemaUGVPesadoDual::c_payload_power;
         expose SistemaUGV::SistemaUGVPesadoDual::c_uav_power;
     }
+
+    // Vista 13: Contexto operacional caja negra del Dominio del Problema (Fase 1 - IBD)
+    view vistaContextoProblema : InterconnectionView {
+        doc /* Muestra el Sistema UGV como caja negra rodeado por los actores humanos, sistemas externos y entorno (Modelos/00_problema.sysml) */
+        expose Problema::ContextoSistemaUGV;
+    }
+
+    // Vista 14: Arquitectura Conceptual de Subsistemas del Problema (Fase 2 - BDD)
+    view vistaArquitecturaConceptual : GeneralView {
+        doc /* Muestra los 10 subsistemas conceptuales de alto nivel del Dominio del Problema para trazabilidad hacia Fase 3 (Modelos/00_problema.sysml) */
+        expose Problema::ArquitecturaConceptualUGV;
+        filter @SysML::PartUsage or @SysML::PartDefinition;
+    }
 }
 
