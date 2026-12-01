@@ -20,11 +20,12 @@ A continuación se muestra el diagrama básico de arquitectura física y funcion
 
 ## 2. Estructura de Archivos (en `Modelos/`)
 
-El modelo se distribuye en **14 archivos SysML v2 independientes** (10 de subsistemas y 4 de soporte), cada uno con su propio espacio de nombres (`package`) y enlazados mediante directivas de importación (`private import`):
+El modelo se distribuye en **15 archivos SysML v2 independientes** (10 de subsistemas y 5 de soporte/problema), cada uno con su propio espacio de nombres (`package`) y enlazados mediante directivas de importación (`private import`):
 
 ```text
 Modelos/
 ├── 00_tipos_base.sysml          <- Magnitudes físicas (Masa, Potencia) y puertos estándar (Mecánico, Potencia, Bus, RF)
+├── 00_problema.sysml            <- Dominio del Problema (Fases 1-2): necesidades SN-*, contexto caja negra, casos de uso, subsistemas conceptuales y MoEs globales
 ├── 01_barcaza.sysml             <- Barcaza estructural, chasis en V, cabestrante y anclajes (RGEN-03, RGEN-10, RGEN-23/26, RLT1-06)
 ├── 02_tren_rodaje.sysml         <- Tren de ruedas independientes, suspensión regulable y servodirección (RLT1-01..05)
 ├── 03_planta_motriz.sysml       <- Planta híbrida: biocombustible 100%, baterías silenciosas y exportación 120kW (RGEN-11..19)
@@ -40,6 +41,30 @@ Modelos/
 ├── 10_comportamiento.sysml      <- Máquina de estados de los modos operativos (Teleoperado, Autónomo, Sigiloso, Degradado)
 └── 11_vistas.sysml              <- Diferentes tipos de visualización del modelo, se ven con VSCode/Spec42
 ```
+
+### Responsables oficiales de `Modelos/*.sysml`
+
+Equipo operativo (5 integrantes): Juan (`@juanuniovi`), José Escobedo (`@josescobedov`), César Bobes (`@cesarbobes`), Eloy Suárez Costales (`@EloySuarezCostales`) y Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`). La fuente canónica y las reglas de coordinación entre subsistemas se mantienen en [`AGENTS.md`](AGENTS.md).
+
+| Archivo (`Modelos/`) | Responsable oficial |
+| :--- | :--- |
+| `00_tipos_base.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `00_problema.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `01_barcaza.sysml` | José Escobedo (`@josescobedov`) |
+| `02_tren_rodaje.sysml` | José Escobedo (`@josescobedov`) |
+| `03_planta_motriz.sysml` | César Bobes (`@cesarbobes`) |
+| `04_1_control.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `04_2_navegacion.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `04_3_iluminacion.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `05_comunicaciones.sysml` | Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`) |
+| `06_estaciones_control.sysml` | Juan (`@juanuniovi`) |
+| `07_uav_cenital.sysml` | Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`) |
+| `08_cargas_pago.sysml` | Juan (`@juanuniovi`) |
+| `09_sistema_ugv.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `10_comportamiento.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `11_vistas.sysml` | **Compartido (equipo)** en cabecera *(sin coordinador de referencia)* + vistas propias por responsable |
+
+> 📋 **Hoja de ruta activa (cierre Fases 1–2 previo a Fase 3):** ver [`docs/plan_cierre_fases_1_2.md`](docs/plan_cierre_fases_1_2.md) y los *issues* `#23`–`#28`.
 
 
 

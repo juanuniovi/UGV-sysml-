@@ -7,7 +7,7 @@
 const REPO_OWNER = "juanuniovi";
 const REPO_NAME = "UGV-sysml-";
 
-// Lista canónica única de los 5 integrantes del equipo
+// Lista canónica única de los 5 integrantes operativos del equipo
 const EQUIPO_CANONICO = [
   {
     id: "juan",
@@ -20,11 +20,11 @@ const EQUIPO_CANONICO = [
   },
   {
     id: "pelayo",
-    loginPrincipal: "pprguez2005-byte",
-    alias: ["pprguez2005-byte", "pprguez2005", "pelayo"],
-    nombre: "Pelayo Rodríguez",
+    loginPrincipal: "PelayoPacheRodriguez",
+    alias: ["pelayopacherodriguez", "pelayo pache rodríguez", "pelayo pache rodriguez", "pelayo pache", "pprguez2005-byte", "pprguez2005", "pelayo"],
+    nombre: "Pelayo Pache Rodríguez",
     rol: "Colaborador",
-    avatar: "https://github.com/pprguez2005-byte.png",
+    avatar: "https://github.com/PelayoPacheRodriguez.png",
     ramaPreferida: "Pelayo"
   },
   {
@@ -53,104 +53,114 @@ const EQUIPO_CANONICO = [
     rol: "Colaborador",
     avatar: "https://github.com/cesarbobes.png",
     ramaPreferida: "cesar"
-  },
-  {
-    id: "aimen",
-    loginPrincipal: "Aimen05c",
-    alias: ["aimen05c", "aimen"],
-    nombre: "Aimen",
-    rol: "Colaborador",
-    avatar: "https://github.com/Aimen05c.png",
-    ramaPreferida: "Aimen"
-  },
-  {
-    id: "marcos",
-    loginPrincipal: "mCrespo92",
-    alias: ["mcrespo92", "marcos", "crespo"],
-    nombre: "Marcos Crespo",
-    rol: "Colaborador",
-    avatar: "https://github.com/mCrespo92.png",
-    ramaPreferida: "Marcos"
   }
 ];
 
-// Catálogo estructurado de archivos del proyecto con atribución de autoría
+// Catálogo estructurado de archivos del proyecto con asignación oficial de responsables (ver AGENTS.md)
 const ARCHIVOS_REPOSITORIO = [
   {
     path: "Modelos/00_tipos_base.sysml",
     categoria: "Modelos/",
     descripcion: "Magnitudes físicas y definiciones de puertos estándar (Mecánico, Potencia, Bus, RF)",
-    autorId: "pelayo",
+    autorId: "equipo",
+    tipo: "SysML v2"
+  },
+  {
+    path: "Modelos/00_problema.sysml",
+    categoria: "Modelos/",
+    descripcion: "Dominio del Problema (Fases 1-2): necesidades SN-*, contexto caja negra, casos de uso, subsistemas conceptuales y MoEs globales",
+    autorId: "equipo",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/01_barcaza.sysml",
     categoria: "Modelos/",
-    descripcion: "Barcaza estructural, chasis en V, cabestrante y bahías de anclaje (RGEN-02..05)",
-    autorId: "pelayo",
+    descripcion: "Barcaza estructural, chasis en V, cabestrante y anclajes (RGEN-03, RGEN-10, RGEN-23/26, RLT1-06)",
+    autorId: "jose",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/02_tren_rodaje.sysml",
     categoria: "Modelos/",
-    descripcion: "Tren de ruedas independientes y suspensión neumática regulable/retráctil (RLT1-01..05)",
-    autorId: "eloy",
+    descripcion: "Tren de ruedas independientes, suspensión neumática regulable/retráctil y servodirección (RLT1-01..05)",
+    autorId: "jose",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/03_planta_motriz.sysml",
     categoria: "Modelos/",
-    descripcion: "Planta híbrida 100% biocombustible, modo silencioso y exportación 120kW (RGEN-11..19)",
-    autorId: "jose",
+    descripcion: "Planta híbrida 100% biocombustible, modo silencioso y exportación 120kW (RGEN-11..19, RLT1-09)",
+    autorId: "cesar",
     tipo: "SysML v2"
   },
   {
-    path: "Modelos/04_navegacion_control.sysml",
+    path: "Modelos/04_1_control.sysml",
     categoria: "Modelos/",
-    descripcion: "Cerebro GNC: autonomía waypoints, Follow-Me, Detect & Avoid y sensores 360° (ROPE, RNAV)",
-    autorId: "juan",
+    descripcion: "Subsistema 4.1 de Control: computador de autonomía ROS 2, modos/submodos y frenado de seguridad (ROPE-01/02/05/06, RGEN-09/17)",
+    autorId: "eloy",
+    tipo: "SysML v2"
+  },
+  {
+    path: "Modelos/04_2_navegacion.sysml",
+    categoria: "Modelos/",
+    descripcion: "Subsistema 4.2 de Navegación: percepción 360°, cámaras/sensores, VIO y detección/evasión (RNAV-01, ROPE-06, RGEN-09/20/22)",
+    autorId: "eloy",
+    tipo: "SysML v2"
+  },
+  {
+    path: "Modelos/04_3_iluminacion.sysml",
+    categoria: "Modelos/",
+    descripcion: "Subsistema 4.3 de Iluminación: iluminación perimetral 360° y control de intensidad (RGEN-20, ROPE-01/02)",
+    autorId: "eloy",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/05_comunicaciones.sysml",
     categoria: "Modelos/",
-    descripcion: "Comunicaciones tácticas BLOS/LOS con cifrado militar COMSEC (RCOM-01..03)",
-    autorId: "aimen",
+    descripcion: "Comunicaciones tácticas BLOS/LOS con cifrado militar COMSEC y protocolos PACE (RCOM-01..03)",
+    autorId: "pelayo",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/06_estaciones_control.sysml",
     categoria: "Modelos/",
     descripcion: "Puesto de Mando Portable (PMP - Linux) y Consola Ligera (CPT - LOS) (ROPE-01..03)",
-    autorId: "marcos",
+    autorId: "juan",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/07_uav_cenital.sysml",
     categoria: "Modelos/",
-    descripcion: "Dron aéreo de exploración y relé con base de recarga en el techo del UGV",
-    autorId: "marcos",
+    descripcion: "Dron aéreo de exploración y relé de comunicaciones con base de recarga en el techo del UGV",
+    autorId: "pelayo",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/08_cargas_pago.sysml",
     categoria: "Modelos/",
-    descripcion: "Módulos de misión intercambiables: ISTAR (mástil), Logístico (palets) y MEDEVAC (heridos)",
-    autorId: "cesar",
+    descripcion: "Módulos de misión intercambiables: ISTAR (mástil), Logístico (palets) y MEDEVAC (heridos) (RLT1-07)",
+    autorId: "juan",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/09_sistema_ugv.sysml",
     categoria: "Modelos/",
-    descripcion: "Ensamblado del SoI completo y topología de conexiones internas (IBD)",
-    autorId: "pelayo",
+    descripcion: "Ensamblado del SoI completo, requisitos generales de plataforma y topología de conexiones internas (IBD)",
+    autorId: "equipo",
     tipo: "SysML v2"
   },
   {
     path: "Modelos/10_comportamiento.sysml",
     categoria: "Modelos/",
     descripcion: "Máquina de estados de modos de misión: Teleoperado, Autónomo, Sigiloso, Degradado",
-    autorId: "eloy",
+    autorId: "equipo",
+    tipo: "SysML v2"
+  },
+  {
+    path: "Modelos/11_vistas.sysml",
+    categoria: "Modelos/",
+    descripcion: "Vistas del modelo SysML v2 para Spec42 (cabecera compartida + vistas propias por responsable)",
+    autorId: "equipo",
     tipo: "SysML v2"
   },
   {
@@ -170,15 +180,15 @@ const ARCHIVOS_REPOSITORIO = [
   {
     path: "README.md",
     categoria: "docs/",
-    descripcion: "Especificación técnica, tabla de paquetes y diagrama de conexiones del UGV",
-    autorId: "cesar",
+    descripcion: "Especificación técnica, tabla de paquetes, responsables oficiales y diagrama de conexiones del UGV",
+    autorId: "equipo",
     tipo: "Markdown"
   },
   {
-    path: "docs/GUIA_TOKEN_GITHUB.md",
+    path: "AGENTS.md",
     categoria: "docs/",
-    descripcion: "Guía didáctica sobre el Token de Acceso Personal (PAT) de GitHub para el panel",
-    autorId: "pelayo",
+    descripcion: "Normas del repositorio, tabla oficial de responsables y flujo OpenSpec para el equipo y agentes de IA",
+    autorId: "equipo",
     tipo: "Markdown"
   }
 ];
@@ -666,9 +676,12 @@ function renderizarArchivos() {
     }
     if (estadoApp.busquedaArchivo) {
       const q = estadoApp.busquedaArchivo.toLowerCase();
+      const nombreResponsable = item.autorId === "equipo"
+        ? "compartido equipo"
+        : (EQUIPO_CANONICO.find(m => m.id === item.autorId)?.nombre.toLowerCase() || "");
       return item.path.toLowerCase().includes(q) || 
              item.descripcion.toLowerCase().includes(q) ||
-             (EQUIPO_CANONICO.find(m => m.id === item.autorId)?.nombre.toLowerCase().includes(q));
+             nombreResponsable.includes(q);
     }
     return true;
   });
@@ -679,11 +692,31 @@ function renderizarArchivos() {
   }
 
   filtrados.forEach(file => {
-    const autor = EQUIPO_CANONICO.find(m => m.id === file.autorId) || EQUIPO_CANONICO[0];
+    const esCompartido = file.autorId === "equipo";
+    const autor = esCompartido ? null : (EQUIPO_CANONICO.find(m => m.id === file.autorId) || EQUIPO_CANONICO[0]);
     const row = document.createElement("div");
     row.className = "p-4 hover:bg-[#f5f5f7] transition flex flex-col sm:flex-row sm:items-center justify-between gap-3";
 
     const iconoColor = file.tipo === "SysML v2" ? "text-purple-600 bg-purple-50" : (file.tipo === "OpenSpec" ? "text-blue-600 bg-blue-50" : "text-emerald-600 bg-emerald-50");
+    const bloqueResponsable = esCompartido
+      ? `
+        <div class="flex items-center space-x-2">
+          <div class="w-6 h-6 rounded-full border border-[#00000014] bg-[#f5f5f7] text-[#1d1d1f] flex items-center justify-center text-[10px] font-bold">Eq</div>
+          <div class="text-left">
+            <span class="text-xs font-medium text-[#1d1d1f] block leading-tight">Compartido (equipo)</span>
+            <span class="text-[10px] text-[#86868b] block">Sin coordinador</span>
+          </div>
+        </div>
+      `
+      : `
+        <div class="flex items-center space-x-2">
+          <img src="${autor.avatar}" alt="${autor.nombre}" class="w-6 h-6 rounded-full border border-[#00000014] object-cover bg-white">
+          <div class="text-left">
+            <span class="text-xs font-medium text-[#1d1d1f] block leading-tight">${autor.nombre.split(" ")[0]}</span>
+            <span class="text-[10px] text-[#86868b] block">Responsable</span>
+          </div>
+        </div>
+      `;
 
     row.innerHTML = `
       <div class="flex items-start sm:items-center space-x-3.5 min-w-0">
@@ -700,13 +733,7 @@ function renderizarArchivos() {
       </div>
 
       <div class="flex items-center justify-between sm:justify-end space-x-4 shrink-0 pl-12 sm:pl-0">
-        <div class="flex items-center space-x-2">
-          <img src="${autor.avatar}" alt="${autor.nombre}" class="w-6 h-6 rounded-full border border-[#00000014] object-cover bg-white">
-          <div class="text-left">
-            <span class="text-xs font-medium text-[#1d1d1f] block leading-tight">${autor.nombre.split(" ")[0]}</span>
-            <span class="text-[10px] text-[#86868b] block">Autor / Editor</span>
-          </div>
-        </div>
+        ${bloqueResponsable}
 
         <a href="https://github.com/${REPO_OWNER}/${REPO_NAME}/blob/main/${file.path}" target="_blank" rel="noopener noreferrer" class="text-xs text-[#0071e3] hover:underline font-medium inline-flex items-center gap-1">
           Ver código
@@ -730,70 +757,50 @@ function obtenerTareasPorDefecto() {
     {
       id: "t1",
       numero: null,
-      texto: "Comprobar puertos de interfaz mecánica y bus CAN en 01_barcaza.sysml",
-      miembroId: "pelayo",
-      completada: true,
-      fecha: "29 Oct",
+      texto: "Revisar requisitos y puertos estructurales en 01_barcaza.sysml y 02_tren_rodaje.sysml",
+      miembroId: "jose",
+      completada: false,
+      fecha: "30 Nov",
       url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
       origen: "local"
     },
     {
       id: "t2",
       numero: null,
-      texto: "Modelar balance energético y consumo de modo silencioso en 03_planta_motriz.sysml",
-      miembroId: "jose",
+      texto: "Modelar balance energético y requisitos de Planta Motriz en 03_planta_motriz.sysml",
+      miembroId: "cesar",
       completada: false,
-      fecha: "30 Oct",
+      fecha: "30 Nov",
       url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
       origen: "local"
     },
     {
       id: "t3",
       numero: null,
-      texto: "Verificar especificación de suspensión neumática regulable en 02_tren_rodaje.sysml",
+      texto: "Revisar arquitectura de Control, Navegación e Iluminación (04_1, 04_2 y 04_3)",
       miembroId: "eloy",
       completada: false,
-      fecha: "30 Oct",
+      fecha: "30 Nov",
       url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
       origen: "local"
     },
     {
       id: "t4",
       numero: null,
-      texto: "Revisar trazabilidad de requisitos del pliego CDTI en el README.md",
-      miembroId: "cesar",
-      completada: true,
-      fecha: "29 Oct",
+      texto: "Comprobar enlaces tácticos y relé UAV en 05_comunicaciones.sysml y 07_uav_cenital.sysml",
+      miembroId: "pelayo",
+      completada: false,
+      fecha: "30 Nov",
       url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
       origen: "local"
     },
     {
       id: "t5",
       numero: null,
-      texto: "Comprobar cifrado COMSEC y enlaces tácticos en 05_comunicaciones.sysml",
-      miembroId: "aimen",
-      completada: false,
-      fecha: "30 Oct",
-      url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
-      origen: "local"
-    },
-    {
-      id: "t6",
-      numero: null,
-      texto: "Modelar módulo de acople del dron cenital en 07_uav_cenital.sysml",
-      miembroId: "marcos",
-      completada: false,
-      fecha: "30 Oct",
-      url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
-      origen: "local"
-    },
-    {
-      id: "t7",
-      numero: null,
-      texto: "Revisar algoritmo Detect & Avoid y navegación sin GNSS en 04_navegacion_control.sysml",
+      texto: "Completar requisitos y puertos de 06_estaciones_control.sysml y 08_cargas_pago.sysml",
       miembroId: "juan",
       completada: false,
-      fecha: "30 Oct",
+      fecha: "30 Nov",
       url: `https://github.com/${REPO_OWNER}/${REPO_NAME}/issues`,
       origen: "local"
     }

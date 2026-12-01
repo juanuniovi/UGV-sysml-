@@ -8,6 +8,11 @@ package TiposBase {
     attribute def Tension :> Real;
     attribute def Velocidad :> Real;
     attribute def Longitud :> Real;
+    attribute def Energia :> Real;
+    attribute def Fuerza :> Real;
+    attribute def Tiempo :> Real;
+    attribute def Temperatura :> Real;
+    attribute def Porcentaje :> Real;
 
     // --- Definiciones de Puertos Fisicos y Logicos ---
     port def MechanicalMountPort {

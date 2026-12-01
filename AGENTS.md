@@ -43,7 +43,29 @@ No interpretes la petición de añadir un componente o requisito como autorizaci
 
 ## Coordinación entre responsables de subsistema
 
-Cada archivo de `Modelos/` y su especificación en `openspec/specs/` tienen un responsable: la persona asignada en GitHub al *issue* de ese subsistema. Si no hay *issue* o la asignación no es clara, pregunta al usuario.
+Cada archivo de `Modelos/` y su especificación en `openspec/specs/` tienen un responsable fijado en la tabla oficial siguiente (mantenida en coherencia con los *issues* de GitHub). Si se crea un archivo nuevo que aún no figure en la tabla ni tenga *issue* asignado, pregunta al usuario antes de suponer quién es el responsable.
+
+### Tabla oficial de responsables (`Modelos/*.sysml`)
+
+Equipo operativo (5 integrantes): Juan (`@juanuniovi`), José Escobedo (`@josescobedov`), César Bobes (`@cesarbobes`), Eloy Suárez Costales (`@EloySuarezCostales`) y Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`).
+
+| Archivo (`Modelos/`) | Responsable oficial |
+| :--- | :--- |
+| `00_tipos_base.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `00_problema.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `01_barcaza.sysml` | José Escobedo (`@josescobedov`) |
+| `02_tren_rodaje.sysml` | José Escobedo (`@josescobedov`) |
+| `03_planta_motriz.sysml` | César Bobes (`@cesarbobes`) |
+| `04_1_control.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `04_2_navegacion.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `04_3_iluminacion.sysml` | Eloy Suárez Costales (`@EloySuarezCostales`) |
+| `05_comunicaciones.sysml` | Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`) |
+| `06_estaciones_control.sysml` | Juan (`@juanuniovi`) |
+| `07_uav_cenital.sysml` | Pelayo Pache Rodríguez (`@PelayoPacheRodriguez`) |
+| `08_cargas_pago.sysml` | Juan (`@juanuniovi`) |
+| `09_sistema_ugv.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `10_comportamiento.sysml` | **Compartido (equipo)** *(sin coordinador de referencia)* |
+| `11_vistas.sysml` | **Compartido (equipo)** en cabecera *(sin coordinador de referencia)* + vistas propias por responsable |
 
 1. No edites archivos cuyo responsable no sea el usuario con el que trabajas, aunque el cambio parezca pequeño o evidente. Quien lleva el subsistema es quien conoce su diseño y debe decidir cómo se resuelve.
 2. Si tu tarea necesita un cambio en un archivo ajeno, detente y redacta un *issue* dirigido a su responsable que indique:
@@ -53,7 +75,7 @@ Cada archivo de `Modelos/` y su especificación en `openspec/specs/` tienen un r
    - opcionalmente, una sugerencia de solución, dejando claro que la decisión es del responsable.
 3. No publiques el *issue* sin la confirmación del usuario.
 4. Mientras el *issue* esté abierto, registra la dependencia en `proposal.md` (con su número) y deja fuera de `tasks.md` cualquier tarea sobre el archivo ajeno.
-5. Los archivos compartidos (`00_tipos_base.sysml`, `09_sistema_ugv.sysml`, `10_comportamiento.sysml`, la cabecera de `11_vistas.sysml`, `AGENTS.md` y `openspec/config.yaml`) siguen el mismo criterio: se proponen por *issue* y no se modifican sin el acuerdo de sus responsables o del equipo.
+5. Los archivos compartidos (`00_tipos_base.sysml`, `00_problema.sysml`, `09_sistema_ugv.sysml`, `10_comportamiento.sysml`, la cabecera de `11_vistas.sysml`, `AGENTS.md` y `openspec/config.yaml`) pertenecen de forma colectiva al equipo **sin coordinador de referencia individual**: se proponen por *issue* o propuesta OpenSpec acordada y no se modifican sin el acuerdo del equipo.
 
 Excepciones:
 - Cada responsable puede editar y añadir sus propias vistas en `11_vistas.sysml`, usando nombres cualificados en `expose` en lugar de añadir `import` a la cabecera compartida.

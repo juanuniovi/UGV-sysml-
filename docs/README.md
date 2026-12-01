@@ -2,7 +2,7 @@
 
 Este panel web permite coordinar el trabajo en equipo para el proyecto de ingeniería de sistemas (MBSE) del **UGV Pesado Dual (CDTI)**:
 * **Tablero de Tareas**: Reparto y asignación de tareas sincronizadas en tiempo real con los *GitHub Issues*.
-* **Catálogo de Archivos**: Seguimiento de los 11 módulos `.sysml` del modelo con autoría y estado.
+* **Catálogo de Archivos**: Seguimiento de los 15 archivos `.sysml` del modelo con responsable oficial y estado.
 * **Actividad del Equipo**: Contribuidores, historial de commits y ramas de trabajo activas.
 
 ---
