@@ -2,6 +2,7 @@ package SubsistemaBarcaza {
     doc /* Definicion del bastidor estructural y barcaza comun del UGV (RGEN-03, RGEN-10, RGEN-23/26, RGEN-28, RLT1-06, RLT1-14) */
     private import ScalarValues::*;
     private import TiposBase::*;
+    private import Problema::*;
 
     // --- Subcomponentes Estructurales ---
 
@@ -89,6 +90,70 @@ package SubsistemaBarcaza {
         require constraint { barcaza.masa >= 3500.0 and barcaza.masa <= 7000.0 }
     }
 
+    // --- Requisitos Verificables del Sistema - Fase 3 (SR-EST-01..05) ---
+
+    requirement def SysReq {
+        doc /* Definicion base local para requisitos de sistema verificables de Fase 3 (solucion) */
+        attribute pliego : String;
+        attribute prioridad : String;
+        attribute verificacion : String;
+    }
+
+    requirement <'SR-EST-01'> SR_EST_01 : SysReq {
+        doc /* La barcaza estructural de la plataforma con ruedas shall mantener la masa en vacio (tara) entre 3500 kg y 7000 kg. */
+        attribute :>> pliego = "RLT1-06";
+        attribute :>> prioridad = "must";
+        attribute :>> verificacion = "ensayo";
+        subject barcaza : BarcazaEstructural;
+        require constraint { barcaza.masa >= 3500.0 and barcaza.masa <= 7000.0 }
+    }
+    dependency from SR_EST_01 to Problema::SN_MOV_01; // derivado de
+    dependency from SR_EST_01 to Problema::MOE_01;    // refina
+
+    requirement <'SR-EST-02'> SR_EST_02 : SysReq {
+        doc /* La barcaza estructural shall implementar una arquitectura comun modular con al menos 3 interfaces mecanicas normalizadas (frontal, superior y trasera) para cargas de pago. */
+        attribute :>> pliego = "RGEN-03";
+        attribute :>> prioridad = "must";
+        attribute :>> verificacion = "inspección";
+        subject barcaza : BarcazaEstructural;
+        require constraint { barcaza.esBarcazaComunModular and barcaza.numInterfacesCarga >= 3 }
+    }
+    dependency from SR_EST_02 to Problema::SN_MOD_01;              // derivado de
+    dependency from SR_EST_02 to Problema::Func_SoportarYProteger; // refina
+
+    requirement <'SR-EST-03'> SR_EST_03 : SysReq {
+        doc /* El chasis protegido en V shall proporcionar un nivel de proteccion antiminas STANAG >= 1 (Requisito derivado de diseno interno, mas restrictivo que el pliego, para fijar umbral verificable de proteccion estructural). */
+        attribute :>> pliego = "RGEN-03";
+        attribute :>> prioridad = "must";
+        attribute :>> verificacion = "análisis o simulación";
+        subject chasis : ChasisProtegidoEnV;
+        require constraint { chasis.nivelProteccionSTANAG >= 1 }
+    }
+    dependency from SR_EST_03 to Problema::SN_PRO_01;              // derivado de
+    dependency from SR_EST_03 to Problema::Func_SoportarYProteger; // refina
+
+    requirement <'SR-EST-04'> SR_EST_04 : SysReq {
+        doc /* El cabestrante motorizado de autorrecuperacion shall proporcionar una fuerza de tiro >= 50.0 kN e incluir puntos de anclaje con eslingas (Requisito derivado de diseno interno, mas restrictivo que el pliego, para rescate sobre 9000 kg de masa en orden de mision). */
+        attribute :>> pliego = "RGEN-23";
+        attribute :>> prioridad = "must";
+        attribute :>> verificacion = "ensayo";
+        subject cabestrante : CabestranteAutoRecuperacion;
+        require constraint { cabestrante.capacidadTiroKN >= 50.0 and cabestrante.incluyePuntosEslingas }
+    }
+    dependency from SR_EST_04 to Problema::SN_LOG_01;              // derivado de
+    dependency from SR_EST_04 to Problema::Func_SoportarYProteger; // refina
+
+    requirement <'SR-EST-05'> SR_EST_05 : SysReq {
+        doc /* El gancho de remolque trasero shall cumplir el estandar militar STANAG 4101 y soportar una capacidad de arrastre de al menos 3000 kg. */
+        attribute :>> pliego = "RGEN-10";
+        attribute :>> prioridad = "must";
+        attribute :>> verificacion = "ensayo";
+        subject gancho : GanchoRemolqueSTANAG;
+        require constraint { gancho.compatibleSTANAG4101 and gancho.capacidadArrastreKg >= 3000.0 }
+    }
+    dependency from SR_EST_05 to Problema::SN_LOG_01; // derivado de
+    dependency from SR_EST_05 to Problema::MOE_12;    // refina
+
     // --- Subsistema de Barcaza Principal ---
 
     part def BarcazaEstructural {
@@ -137,11 +202,20 @@ package SubsistemaBarcaza {
         // Asignacion funcional de Fase 2
         perform action soportarYProteger : SoportarYProtegerEstructura;
 
-        // Relaciones de satisfaccion unica de requisitos
+        // Relaciones de satisfaccion unica de requisitos (Fase 1-2 y Fase 3)
         satisfy requirement : ReqBarcazaComun;
         satisfy requirement : ReqProteccionCascoEnV by chasisProtegidoEnV;
         satisfy requirement : ReqCabestranteAutoRecuperacion by cabestranteAutoRecuperacion;
         satisfy requirement : ReqGanchoSTANAG4101 by ganchoRemolqueSTANAG4101;
         satisfy requirement : ReqMasaTaraPlataforma;
+
+        satisfy SR_EST_01;
+        satisfy SR_EST_02;
+        satisfy SR_EST_03 by chasisProtegidoEnV;
+        satisfy SR_EST_04 by cabestranteAutoRecuperacion;
+        satisfy SR_EST_05 by ganchoRemolqueSTANAG4101;
     }
+
+    // Trazabilidad de arquitectura logica hacia el subsistema conceptual de Fase 2
+    dependency from BarcazaEstructural to Problema::SubsistemaEstructuralConceptual; // procede de
 }
