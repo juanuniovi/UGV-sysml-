@@ -229,7 +229,68 @@ package VistasUGV {
         expose SubsistemaEstacionesControl::ConsolaPortableCPT;
     }
 
-    // Vista 18: Estructura del Subsistema UAV de Apoyo Cenital (BDD - @PelayoPacheRodriguez)
+    // Vista 18: Estructura del Subsistema de Cargas de Pago Modulares (BDD - @juanuniovi)
+    view vistaEstructuraCargasPago : GeneralView {
+        doc /* Muestra la jerarquia caja negra de CargaPagoModular y sus tres modulos intercambiables (ISTAR CP-05 en PI-2, Logistico CP-07 y MEDEVAC CP-08 en PI-3) con sus puertos comunes (RGEN-28, RLT1-07 derivado, RLT1-13) */
+        expose SubsistemaCargasPago::*;
+        filter @SysML::PartUsage or @SysML::PartDefinition
+            or @SysML::PortUsage or @SysML::PortDefinition;
+    }
+
+    // Vista 19: Estructura del Subsistema de Barcaza Estructural (BDD - @josescobedov)
+    view vistaEstructuraBarcaza : GeneralView {
+        doc /* Muestra la descomposicion estructural y puertos de BarcazaEstructural, ChasisProtegidoEnV, CabestranteAutoRecuperacion y GanchoRemolqueSTANAG (RGEN-03, RGEN-10, RGEN-23/26, RGEN-28, RLT1-06) */
+        expose SubsistemaBarcaza::*;
+        filter @SysML::PartUsage or @SysML::PartDefinition
+            or @SysML::PortUsage or @SysML::PortDefinition;
+    }
+
+    // Vista 20: Interconexiones internas de la Barcaza Estructural (IBD - @josescobedov)
+    view vistaConexionesBarcaza : InterconnectionView {
+        doc /* Muestra las conexiones mecanicas internas entre el chasis protegido en V, el cabestrante de autorrecuperacion y el gancho STANAG 4101 */
+        expose SubsistemaBarcaza::BarcazaEstructural::chasisProtegidoEnV;
+        expose SubsistemaBarcaza::BarcazaEstructural::cabestranteAutoRecuperacion;
+        expose SubsistemaBarcaza::BarcazaEstructural::ganchoRemolqueSTANAG4101;
+        expose SubsistemaBarcaza::BarcazaEstructural::c_chasis_cabestrante;
+        expose SubsistemaBarcaza::BarcazaEstructural::c_chasis_gancho;
+    }
+
+    // Vista 21: Estructura del Subsistema de Tren de Rodaje (BDD - @josescobedov)
+    view vistaEstructuraTrenRodaje : GeneralView {
+        doc /* Muestra la descomposicion estructural y puertos de TrenRodajeRuedas, RuedaTraccionIndependiente, SuspensionNeumaticaRegulable, ServodireccionMultieje y SistemaFrenadoServicio (RLT1-01..05) */
+        expose SubsistemaTrenRodaje::*;
+        filter @SysML::PartUsage or @SysML::PartDefinition
+            or @SysML::PortUsage or @SysML::PortDefinition;
+    }
+
+    // Vista 22: Interconexiones internas del Tren de Rodaje (IBD - @josescobedov)
+    view vistaConexionesTrenRodaje : InterconnectionView {
+        doc /* Muestra las conexiones mecanicas y de frenado regenerativo internas entre suspension neumatica, ruedas de traccion independiente, servodireccion multieje y sistema de frenado de servicio */
+        expose SubsistemaTrenRodaje::TrenRodajeRuedas::suspensionNeumatica;
+        expose SubsistemaTrenRodaje::TrenRodajeRuedas::ruedas;
+        expose SubsistemaTrenRodaje::TrenRodajeRuedas::servodireccion;
+        expose SubsistemaTrenRodaje::TrenRodajeRuedas::sistemaFrenadoServicio;
+        expose SubsistemaTrenRodaje::TrenRodajeRuedas::c_suspension_ruedas;
+        expose SubsistemaTrenRodaje::TrenRodajeRuedas::c_direccion_ruedas;
+        expose SubsistemaTrenRodaje::TrenRodajeRuedas::c_freno_ruedas;
+        expose SubsistemaTrenRodaje::TrenRodajeRuedas::c_freno_regen_ruedas;
+    }
+
+    // Vista 23: Interconexiones conjuntas de Barcaza y Tren de Rodaje en la Plataforma (IBD - @josescobedov)
+    view vistaConexionesBarcazaRodaje : InterconnectionView {
+        doc /* Muestra la cadena estructural y de movilidad de la plataforma: barcaza acoplada al tren de rodaje, alimentacion electrica de traccion desde planta motriz y consignas drive-by-wire desde control */
+        expose SistemaUGV::PlataformaUGV::barcaza;
+        expose SistemaUGV::PlataformaUGV::rodaje;
+        expose SistemaUGV::PlataformaUGV::plantaMotriz;
+        expose SistemaUGV::PlataformaUGV::control;
+        expose SistemaUGV::PlataformaUGV::c_barcaza_rodaje;
+        expose SistemaUGV::PlataformaUGV::c_barcaza_powertrain;
+        expose SistemaUGV::PlataformaUGV::c_barcaza_control;
+        expose SistemaUGV::PlataformaUGV::c_power_traction;
+        expose SistemaUGV::PlataformaUGV::c_drive_by_wire;
+    }
+
+    // Vista 24: Estructura del Subsistema UAV de Apoyo Cenital (BDD - @PelayoPacheRodriguez)
     view vistaEstructuraUAVCenital : GeneralView {
         doc /* Muestra la arquitectura estructural del UAV cenital, el cable umbilical desacoplable y las partes internas del dron (rotores, bateria y controlador de vuelo) */
         expose SubsistemaUAVCenital::*;
@@ -237,7 +298,7 @@ package VistasUGV {
             or @SysML::PortUsage or @SysML::PortDefinition;
     }
 
-    // Vista 19: Interconexiones internas del UAV de Apoyo Cenital (IBD - @PelayoPacheRodriguez)
+    // Vista 25: Interconexiones internas del UAV de Apoyo Cenital (IBD - @PelayoPacheRodriguez)
     view vistaConexionesUAVCenital : InterconnectionView {
         doc /* Muestra las conexiones internas desde la estacion de techo y cable umbilical hasta el dron (incluidas sus partes internas), camara y antena/rele RF */
         expose SubsistemaUAVCenital::UAVApoyoCenital;
