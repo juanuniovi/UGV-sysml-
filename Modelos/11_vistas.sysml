@@ -228,5 +228,23 @@ package VistasUGV {
         doc /* Muestra la arquitectura compacta de 3 bloques de la CPT (mandos y pantalla, selector NORMAL/SIGILOSO RGEN-09 y radio LOS) con sus 4 conexiones internas */
         expose SubsistemaEstacionesControl::ConsolaPortableCPT;
     }
+
+    // Vista 18: Estructura del Subsistema de Barcaza Estructural (BDD - @josescobedov)
+    view vistaEstructuraBarcaza : GeneralView {
+        doc /* Muestra la descomposicion estructural y puertos de BarcazaEstructural, ChasisProtegidoEnV, CabestranteAutoRecuperacion y GanchoRemolqueSTANAG (RGEN-03, RGEN-10, RGEN-23/26, RGEN-28, RLT1-06) */
+        expose SubsistemaBarcaza::*;
+        filter @SysML::PartUsage or @SysML::PartDefinition
+            or @SysML::PortUsage or @SysML::PortDefinition;
+    }
+
+    // Vista 19: Interconexiones internas de la Barcaza Estructural (IBD - @josescobedov)
+    view vistaConexionesBarcaza : InterconnectionView {
+        doc /* Muestra las conexiones mecanicas internas entre el chasis protegido en V, el cabestrante de autorrecuperacion y el gancho STANAG 4101 */
+        expose SubsistemaBarcaza::BarcazaEstructural::chasisProtegidoEnV;
+        expose SubsistemaBarcaza::BarcazaEstructural::cabestranteAutoRecuperacion;
+        expose SubsistemaBarcaza::BarcazaEstructural::ganchoRemolqueSTANAG4101;
+        expose SubsistemaBarcaza::BarcazaEstructural::c_chasis_cabestrante;
+        expose SubsistemaBarcaza::BarcazaEstructural::c_chasis_gancho;
+    }
 }
 
