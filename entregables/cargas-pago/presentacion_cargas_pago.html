@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cargas de Pago Modulares (08) — Issue #30</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b101b;
+      --card: #121a29;
+      --border: #233047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --rose: #fb7185;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #131d31 0%, var(--bg) 65%);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .deck {
+      width: 96vw;
+      max-width: 1380px;
+      height: 90vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 32px 18px;
+    }
+    .slides { flex: 1; min-height: 0; position: relative; }
+    .slide {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      gap: 14px;
+      animation: fade 0.2s ease-out;
+    }
+    .slide.active { display: flex; }
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-group { display: flex; align-items: center; gap: 12px; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--blue);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.green { background: rgba(52, 211, 153, 0.14); color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
+    .badge.amber { background: rgba(251, 191, 36, 0.14); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+    .badge.rose { background: rgba(251, 113, 133, 0.14); color: var(--rose); border-color: rgba(251, 113, 133, 0.35); }
+    h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.3px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: #1b263b;
+      border: 1px solid #2b3c59;
+      color: #dbeafe;
+    }
+    .chip.sig { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.4); color: #fde68a; }
+    .chip.ok { background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.4); color: #a7f3d0; }
+    .chip.pwr { background: rgba(167, 139, 250, 0.12); border-color: rgba(167, 139, 250, 0.4); color: #ddd6fe; }
+    .chip.med { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.4); color: #fecdd3; }
+
+    /* Portada */
+    .hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+    .hero-title { font-size: 44px; font-weight: 800; line-height: 1.1; letter-spacing: -0.8px; }
+    .hero-sub { font-size: 18px; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .kpi {
+      background: #0f1624;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-val { font-size: 38px; font-weight: 800; color: var(--blue); }
+    .kpi-val.green { color: var(--green); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.purple { color: var(--purple); }
+    .kpi-lbl { font-size: 15px; font-weight: 600; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Slide 2: 3 fotos de referencia */
+    .photo-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .photo-card {
+      background: #0f1624;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+    .photo-box {
+      flex: 1;
+      min-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090d16;
+      position: relative;
+      cursor: zoom-in;
+    }
+    .photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .photo-title h2 { font-size: 17px; font-weight: 700; }
+    .credit { font-size: 11px; color: var(--muted); text-align: right; }
+
+    /* Diagramas SVG */
+    .diagram-frame {
+      flex: 1;
+      min-height: 0;
+      background: #f6f7f9;
+      border: 2px solid #2b3c59;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .diagram-frame img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; user-select: none; }
+    .zoom-hint {
+      position: absolute; right: 12px; bottom: 10px;
+      background: rgba(15, 23, 42, 0.82); color: #e2e8f0;
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px; pointer-events: none;
+    }
+
+    /* Slide 5: Requisitos + MoEs */
+    .split { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+    .panel {
+      background: #0f1624; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px; border-bottom: 1px solid #1e293b; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #93c5fd; }
+    .audit-note {
+      margin-top: auto;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #a7f3d0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Slide 6: Cierre */
+    .two-col { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+    .card-big {
+      background: #0f1624; border: 1px solid var(--border); border-radius: 14px;
+      padding: 26px; display: flex; flex-direction: column; gap: 16px; justify-content: center;
+    }
+    .card-big.done { border-color: rgba(52, 211, 153, 0.45); }
+    .card-big h2 { font-size: 22px; }
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+    .checklist li::before { content: "✓ "; color: var(--green); font-weight: 800; }
+
+    /* Barra inferior */
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 14px; margin-top: 10px; border-top: 1px solid var(--border);
+      font-size: 13px; color: var(--muted);
+    }
+    .nav-btns { display: flex; gap: 8px; align-items: center; }
+    button {
+      background: #1e293b; color: var(--text); border: 1px solid #334155;
+      border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #29384f; }
+    button:disabled { opacity: 0.35; cursor: default; }
+    .dots { display: flex; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: #334155; cursor: pointer; }
+    .dot.active { background: var(--blue); width: 22px; border-radius: 999px; }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(5, 8, 15, 0.92);
+      z-index: 100; flex-direction: column; padding: 16px; gap: 10px;
+    }
+    .lightbox.open { display: flex; }
+    .lb-bar { display: flex; align-items: center; justify-content: space-between; color: var(--text); }
+    .lb-stage {
+      flex: 1; background: #f6f7f9; border-radius: 12px; overflow: hidden;
+      position: relative; cursor: grab; display: flex; align-items: center; justify-content: center;
+    }
+    .lb-stage:active { cursor: grabbing; }
+    .lb-stage img {
+      max-width: 96%; max-height: 96%; transform-origin: center center;
+      transition: transform 0.06s linear; user-select: none; -webkit-user-drag: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="slides">
+
+      <!-- SLIDE 1: PORTADA -->
+      <section class="slide active">
+        <div class="hero">
+          <div class="chips">
+            <span class="badge">Issue #30 · Cierre Fases 1–2</span>
+            <span class="badge green">Spec42 0 errores · 0 avisos</span>
+            <span class="badge amber">OpenSpec --strict OK</span>
+          </div>
+          <div>
+            <div class="hero-title">Cargas de Pago Modulares</div>
+            <div class="hero-sub"><code>Modelos/08_cargas_pago.sysml</code> · Caja negra fiel al pliego · ISTAR (CP-05) · Logístico (CP-07) · MEDEVAC (CP-08)</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span class="kpi-val">4</span>
+              <span class="kpi-lbl">Bloques limpios</span>
+              <span class="kpi-sub">1 base + 3 módulos (0 sin tipo)</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-val amber">0</span>
+              <span class="kpi-lbl">Subpartes inventadas</span>
+              <span class="kpi-sub">Solo lo exigido por el pliego</span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-val purple">3</span>
+              <span class="kpi-lbl">Requisitos verificables</span>
+              <span class="kpi-sub"><code>satisfy</code> único en <code>CargaPagoModular</code></span>
+            </div>
+            <div class="kpi">
+              <span class="kpi-val green">18 / 18</span>
+              <span class="kpi-lbl">Vistas Spec42</span>
+              <span class="kpi-sub">17 previas + 1 nueva OK</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: FOTOS DE REFERENCIA -->
+      <section class="slide">
+        <div class="top-row">
+          <div class="title-group">
+            <span class="badge">Referencia visual · RLT1-13</span>
+            <h1>3 Módulos Intercambiables sobre Zona Superior (PI-2 y PI-3)</h1>
+          </div>
+          <span class="credit">Fotos ilustrativas · Wikimedia Commons (CC BY-SA 4.0 / CC BY 4.0)</span>
+        </div>
+        <div class="photo-grid">
+          <div class="photo-card">
+            <div class="photo-box zoomable" data-title="Referencia ilustrativa: Módulo ISTAR (mástil retráctil + optrónica)" data-src="img/ref_istar.jpg">
+              <img src="img/ref_istar.jpg" alt="Ejemplo ilustrativo ISTAR con mástil telescópico">
+              <span class="zoom-hint">Clic para ampliar</span>
+            </div>
+            <div class="photo-title">
+              <h2>ISTAR · CP-05</h2>
+              <span class="badge">PI-2 · Opcional</span>
+            </div>
+            <div class="chips">
+              <span class="chip">Optrónico sobre mástil retráctil</span>
+              <span class="chip ok">alturaMastil · alcance</span>
+            </div>
+          </div>
+          <div class="photo-card">
+            <div class="photo-box zoomable" data-title="Referencia ilustrativa: Módulo Logístico en bahía de carga UGV" data-src="img/ref_logistico.jpg">
+              <img src="img/ref_logistico.jpg" alt="Ejemplo ilustrativo UGV con módulo logístico">
+              <span class="zoom-hint">Clic para ampliar</span>
+            </div>
+            <div class="photo-title">
+              <h2>Logístico · CP-07</h2>
+              <span class="badge amber">PI-3 · Opcional</span>
+            </div>
+            <div class="chips">
+              <span class="chip">Equipos, materiales y víveres</span>
+              <span class="chip sig">Pasivo (0 W)</span>
+            </div>
+          </div>
+          <div class="photo-card">
+            <div class="photo-box zoomable" data-title="Referencia ilustrativa: Módulo sanitario MEDEVAC militar" data-src="img/ref_medevac.jpg">
+              <img src="img/ref_medevac.jpg" alt="Ejemplo ilustrativo módulo sanitario MEDEVAC">
+              <span class="zoom-hint">Clic para ampliar</span>
+            </div>
+            <div class="photo-title">
+              <h2>MEDEVAC · CP-08</h2>
+              <span class="badge rose">PI-3 · Opcional</span>
+            </div>
+            <div class="chips">
+              <span class="chip">Camillas o células medicalizadas</span>
+              <span class="chip med">capacidadBajas · climatización</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: BDD ESTRUCTURA -->
+      <section class="slide">
+        <div class="top-row">
+          <div class="title-group">
+            <span class="badge">BDD · Vista 18</span>
+            <h1>Estructura de Cargas de Pago Modulares (4 Bloques)</h1>
+          </div>
+          <div class="chips">
+            <span class="chip">Base abstracta <code>CargaPagoModular</code></span>
+            <span class="chip ok"><code>chassisMount</code> · <code>powerInput</code> · <code>dataBus</code></span>
+            <span class="chip sig">Sin subcomponentes no exigidos</span>
+          </div>
+        </div>
+        <div class="diagram-frame zoomable" data-title="vistaEstructuraCargasPago" data-src="img/vistaEstructuraCargasPago.svg">
+          <img src="img/vistaEstructuraCargasPago.svg" alt="vistaEstructuraCargasPago">
+          <span class="zoom-hint">Clic para ampliar / zoom</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: INTEGRACIÓN EN EL SoI -->
+      <section class="slide">
+        <div class="top-row">
+          <div class="title-group">
+            <span class="badge">IBD · Vista 3 (SoI)</span>
+            <h1>Acople de <code>cargaPagoMision</code> al UGV (<code>09_sistema_ugv</code>)</h1>
+          </div>
+          <div class="chips">
+            <span class="chip"><code>barcaza</code> → <code>chassisMount</code></span>
+            <span class="chip pwr"><code>plantaMotriz</code> → <code>powerInput</code></span>
+            <span class="chip ok"><code>control</code> ↔ <code>dataBus</code></span>
+          </div>
+        </div>
+        <div class="diagram-frame zoomable" data-title="vistaConexionesSoI (acople de cargaPagoMision)" data-src="img/vistaConexionesSoI.svg">
+          <img src="img/vistaConexionesSoI.svg" alt="vistaConexionesSoI">
+          <span class="zoom-hint">Clic para ampliar / zoom</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: REQUISITOS Y MOES -->
+      <section class="slide">
+        <div class="top-row">
+          <div class="title-group">
+            <span class="badge">Trazabilidad y MoEs</span>
+            <h1>3 Requisitos Verificables + MoEs (<code>TiposBase</code>)</h1>
+          </div>
+          <div class="chips">
+            <span class="chip ok">Masa</span>
+            <span class="chip ok">Potencia</span>
+            <span class="chip ok">Tiempo</span>
+            <span class="chip ok">Longitud</span>
+          </div>
+        </div>
+        <div class="split">
+          <div class="panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Requisito (<code>satisfy</code> en <code>CargaPagoModular</code>)</th>
+                  <th>Pliego</th>
+                  <th>Restricción verificable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>ReqMasaMaximaModulo</code></td>
+                  <td>RLT1-07 <i>(deriv.)</i></td>
+                  <td><code>masaModuloKg &lt;= 2000.0</code></td>
+                </tr>
+                <tr>
+                  <td><code>ReqInterfazNormalizadaCargaPago</code></td>
+                  <td>RGEN-28</td>
+                  <td><code>interfazNormalizadaRGEN28 and esIntercambiable</code></td>
+                </tr>
+                <tr>
+                  <td><code>ReqCompatibilidadPuntoInterfazSuperior</code></td>
+                  <td>RLT1-13</td>
+                  <td><code>puntoInterfazAsignado == 2 or 3</code></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="audit-note">
+              Fidelidad al pliego: se retiraron subcomponentes de maqueta no exigidos por <code>RLT1-13</code> (p. ej. 2 camillas amortiguadas o monitor vital); <code>ReqMasaMaximaModulo</code> conservado verbatim (+<code>satisfy</code> único).
+            </div>
+          </div>
+          <div class="diagram-frame zoomable" data-title="vistaRequisitos (incluye los 3 requisitos de Cargas de Pago)" data-src="img/vistaRequisitos.svg">
+            <img src="img/vistaRequisitos.svg" alt="vistaRequisitos">
+            <span class="zoom-hint">Clic para ampliar vistaRequisitos</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: CIERRE FASES 1-2 -->
+      <section class="slide">
+        <div class="top-row">
+          <div class="title-group">
+            <span class="badge green">Fases 1–2 · @juanuniovi</span>
+            <h1>Subsistemas 06 y 08 Completos y Validados</h1>
+          </div>
+          <div class="chips">
+            <span class="chip">Rama: <code>feat/issue-30-cargas-pago</code></span>
+          </div>
+        </div>
+        <div class="two-col">
+          <div class="card-big done">
+            <span class="badge green">Issue #28 · Cerrado en main</span>
+            <h2><code>06_estaciones_control.sysml</code></h2>
+            <ul class="checklist">
+              <li>PMP (BLOS) + CPT compacta de 3 bloques (LOS)</li>
+              <li>Selector <code>RGEN-09</code> conectado en ambas estaciones</li>
+              <li>6 requisitos verificables + MoEs + 3 vistas</li>
+              <li>Presentación visual en <code>entregables/estaciones-control/</code></li>
+            </ul>
+          </div>
+          <div class="card-big done">
+            <span class="badge green">Issue #30 · Listo para cierre</span>
+            <h2><code>08_cargas_pago.sysml</code></h2>
+            <ul class="checklist">
+              <li>4 bloques caja negra fieles al pliego (0 partes sin tipo)</li>
+              <li>3 requisitos con <code>satisfy</code> único (<code>RLT1-07</code>, <code>RGEN-28</code>, <code>RLT1-13</code>)</li>
+              <li><code>spec42 check Modelos</code>: 0 errores, 0 avisos · 18/18 vistas OK</li>
+              <li>Sin tocar archivos compartidos ni de otros compañeros</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="nav">
+      <div id="counter">1 / 6</div>
+      <div class="dots" id="dots"></div>
+      <div class="nav-btns">
+        <button id="prevBtn">← Anterior</button>
+        <button id="nextBtn">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox con zoom/pan -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-bar">
+      <strong id="lbTitle"></strong>
+      <div class="nav-btns">
+        <button id="zoomOut">−</button>
+        <button id="zoomReset">100%</button>
+        <button id="zoomIn">+</button>
+        <button id="lbClose">Cerrar (Esc)</button>
+      </div>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <img id="lbImg" alt="Vista ampliada">
+    </div>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const dotsEl = document.getElementById('dots');
+    const counterEl = document.getElementById('counter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let idx = 0;
+
+    slides.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.onclick = () => go(i);
+      dotsEl.appendChild(d);
+    });
+
+    function go(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      [...dotsEl.children].forEach((d, i) => d.classList.toggle('active', i === idx));
+      counterEl.textContent = `${idx + 1} / ${slides.length}`;
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === slides.length - 1;
+    }
+    prevBtn.onclick = () => go(idx - 1);
+    nextBtn.onclick = () => go(idx + 1);
+
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbTitle = document.getElementById('lbTitle');
+    const lbStage = document.getElementById('lbStage');
+    let scale = 1, tx = 0, ty = 0, dragging = false, sx = 0, sy = 0;
+
+    function applyTransform() { lbImg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }
+    function resetZoom() { scale = 1; tx = 0; ty = 0; applyTransform(); }
+
+    document.querySelectorAll('.zoomable').forEach(el => {
+      el.onclick = () => {
+        lbTitle.textContent = el.dataset.title;
+        lbImg.src = el.dataset.src;
+        resetZoom();
+        lb.classList.add('open');
+      };
+    });
+    document.getElementById('lbClose').onclick = () => lb.classList.remove('open');
+    document.getElementById('zoomIn').onclick = () => { scale = Math.min(6, scale * 1.35); applyTransform(); };
+    document.getElementById('zoomOut').onclick = () => { scale = Math.max(0.5, scale / 1.35); applyTransform(); };
+    document.getElementById('zoomReset').onclick = resetZoom;
+
+    lbStage.addEventListener('wheel', e => {
+      e.preventDefault();
+      scale = Math.max(0.5, Math.min(6, scale * (e.deltaY < 0 ? 1.18 : 0.85)));
+      applyTransform();
+    }, { passive: false });
+    lbStage.addEventListener('mousedown', e => { dragging = true; sx = e.clientX - tx; sy = e.clientY - ty; });
+    window.addEventListener('mouseup', () => dragging = false);
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      tx = e.clientX - sx; ty = e.clientY - sy; applyTransform();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (lb.classList.contains('open')) {
+        if (e.key === 'Escape') lb.classList.remove('open');
+        if (e.key === '+' || e.key === '=') { scale = Math.min(6, scale * 1.25); applyTransform(); }
+        if (e.key === '-') { scale = Math.max(0.5, scale / 1.25); applyTransform(); }
+        if (e.key === '0') resetZoom();
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ') go(idx + 1);
+      if (e.key === 'ArrowLeft') go(idx - 1);
+    });
+    go(0);
+  </script>
+</body>
+</html>

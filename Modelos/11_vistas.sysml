@@ -228,5 +228,13 @@ package VistasUGV {
         doc /* Muestra la arquitectura compacta de 3 bloques de la CPT (mandos y pantalla, selector NORMAL/SIGILOSO RGEN-09 y radio LOS) con sus 4 conexiones internas */
         expose SubsistemaEstacionesControl::ConsolaPortableCPT;
     }
+
+    // Vista 18: Estructura del Subsistema de Cargas de Pago Modulares (BDD - @juanuniovi)
+    view vistaEstructuraCargasPago : GeneralView {
+        doc /* Muestra la jerarquia caja negra de CargaPagoModular y sus tres modulos intercambiables (ISTAR CP-05 en PI-2, Logistico CP-07 y MEDEVAC CP-08 en PI-3) con sus puertos comunes (RGEN-28, RLT1-07 derivado, RLT1-13) */
+        expose SubsistemaCargasPago::*;
+        filter @SysML::PartUsage or @SysML::PartDefinition
+            or @SysML::PortUsage or @SysML::PortDefinition;
+    }
 }
 
