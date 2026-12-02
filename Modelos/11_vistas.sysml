@@ -228,5 +228,20 @@ package VistasUGV {
         doc /* Muestra la arquitectura compacta de 3 bloques de la CPT (mandos y pantalla, selector NORMAL/SIGILOSO RGEN-09 y radio LOS) con sus 4 conexiones internas */
         expose SubsistemaEstacionesControl::ConsolaPortableCPT;
     }
+
+    // Vista 18: Estructura del Subsistema UAV de Apoyo Cenital (BDD - @PelayoPacheRodriguez)
+    view vistaEstructuraUAVCenital : GeneralView {
+        doc /* Muestra la arquitectura estructural del UAV cenital, el cable umbilical desacoplable y las partes internas del dron (rotores, bateria y controlador de vuelo) */
+        expose SubsistemaUAVCenital::*;
+        filter @SysML::PartUsage or @SysML::PartDefinition
+            or @SysML::PortUsage or @SysML::PortDefinition;
+    }
+
+    // Vista 19: Interconexiones internas del UAV de Apoyo Cenital (IBD - @PelayoPacheRodriguez)
+    view vistaConexionesUAVCenital : InterconnectionView {
+        doc /* Muestra las conexiones internas desde la estacion de techo y cable umbilical hasta el dron (incluidas sus partes internas), camara y antena/rele RF */
+        expose SubsistemaUAVCenital::UAVApoyoCenital;
+        expose SubsistemaUAVCenital::UAVApoyoCenital::dronAereoExploracion;
+    }
 }
 
