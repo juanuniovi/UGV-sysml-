@@ -21,18 +21,21 @@ Motor HVO ──► Generador ──► Bus de potencia ──► Tracción (mot
 
 ## 📍 Punto de partida: qué hay hoy en `03_planta_motriz.sysml`
 
-*(Actualizado el 2026-11-25)*
+*(Actualizado el 2026-12-03, cambio `cierre-fase1-2-planta-motriz`, Issue #25)*
 
 > ℹ️ El análisis de caja negra (Fase 0) que se añadió el 2026-11-19 **se retiró el 2026-11-25** (cambio `retirar-caja-negra-planta-motriz`): el profesor confirmó que no se requiere. Sigue disponible en el historial (commit `0b9c268`).
 
 | Elemento | Estado actual | Qué falta |
 | :--- | :--- | :--- |
-| `PlantaMotrizHibrida` (caja blanca) | ✅ 8 `part def` tipadas, conexiones internas y vistas 10, 11 y 12 | Atributos de dimensionado (Fase 2) |
+| `PlantaMotrizHibrida` (caja blanca) | ✅ 8 `part def` tipadas, conexiones internas y vistas 10, 11 y 12 | — |
 | Puertos de contorno (`chassisMount`, `powerOutputTraction`, `powerOutputAvionics`, `powerOutputPayload`, `controlBus`) | ✅ Conectados por dentro y en `09_sistema_ugv.sysml` | — |
 | `powerOutputAuxiliar` (cabestrante de autorrecuperación, `RGEN-23`/`RGEN-26`; añadido el 2026-12-03, cambio `alimentacion-cabestrante-planta-motriz`) | ✅ Enlazado por dentro con `distribucionPotencia.salidaAuxiliar` (alta tensión) | Conexión con `barcaza.powerInputCabestrante` en `09_sistema_ugv.sysml`, pendiente del acuerdo del equipo (Issue #31). Tensión y potencia en el dimensionado |
-| `ReqPotenciaMinimaPlataforma` (`RLT1-09`, ≥ 140 kW) | Definido | **No tiene `satisfy`** |
-| `ReqExportacionEnergia` (`RGEN-19`, 120 kW) | Restricción vacía `{ true }` | Restricción real, `satisfy` y rotularlo como **OPCIONAL** (así figura en el pliego) |
-| `capacidadBateriaKWh : Real` | Sin tipo de `TiposBase` | Tipar con una magnitud de energía |
+| `powerInputRecargaExterna` (`RGEN-18`, OPCIONAL) y `fuelRefillInlet` (boca de repostaje) | ✅ Enlazados por dentro con `distribucionPotencia.entradaRecargaExterna` y `depositoCombustible.bocaRepostaje` | Conexión con el exterior en `09_sistema_ugv.sysml`, a proponer al equipo |
+| `ReqPotenciaMinimaPlataforma` (`RLT1-09`, ≥ 140 kW) | ✅ Cita literal y `satisfy` en `PlantaMotrizHibrida` | — |
+| `ReqExportacionEnergia` (`RGEN-19`, OPCIONAL, ≥ 120 kW) | ✅ Rotulado `[OPCIONAL]`, `potenciaExportacionKW >= 120.0` y `satisfy` | — |
+| `ReqRecargaBaterias` (`RGEN-12`) y `ReqMovilidadHibridaEnchufable` (`RGEN-18`, OPCIONAL) | ✅ Definidos y satisfechos | — |
+| MoEs (`masaSubsistemaKg`, `capacidadBateriaKWh : Energia`, `capacidadDepositoL`, `potenciaGeneracionKW`, `potenciaDescargaBateriaKW`) | ✅ En `PlantaMotrizHibrida`, con 5 requisitos derivados de diseño interno (masa ≤ 2500 kg, batería ≥ 100 kWh, depósito ≥ 200 L, generación ≥ 150 kW, descarga ≥ 140 kW) | Revisar las cifras en el dimensionado (tensión del bus, química de batería, productos) |
+| Flujo funcional del PMS | ✅ `GenerarYGestionarEnergia` (híbrido, eléctrico, regeneración, exportación, recarga externa) con `perform` en `PlantaMotrizHibrida` | — |
 | Especificaciones OpenSpec | ✅ `openspec/specs/planta-motriz/` | — |
 
 ---
@@ -43,13 +46,13 @@ Motor HVO ──► Generador ──► Bus de potencia ──► Tracción (mot
 
 | Código | Resumen | ¿Por qué afecta a la planta motriz? | ¿Cómo lo resolvemos en SysML v2? |
 | :--- | :--- | :--- | :--- |
-| **`RLT1-09`** | Potencia combinada de propulsión ≥ 140 kW | Es la potencia que la planta debe poder entregar a las ruedas. | Atributo `potenciaNominalKW : Potencia` + `satisfy ReqPotenciaMinimaPlataforma`. |
-| **`RGEN-19`** | **[OPCIONAL]** Exportación de energía a consumidores externos ≥ 120 kW | La planta debe tener una salida de potencia hacia equipos externos. | `part def ModuloExportacionPotencia` con `potenciaExportacionContinuaKW` + restricción `>= 120.0` y `satisfy`. |
+| **`RLT1-09`** | Potencia total del sistema de propulsión ≥ 140 kW (o 190 CV) | Es la potencia que la planta debe poder entregar a las ruedas. | Atributo `potenciaNominalKW : Potencia` + `satisfy ReqPotenciaMinimaPlataforma`. |
+| **`RGEN-19`** | **[OPCIONAL]** Exportación de energía a consumidores externos ≥ 120 kW | La planta debe tener una salida de potencia hacia equipos externos. | ✅ `potenciaExportacionKW` en `PlantaMotrizHibrida` + restricción `>= 120.0` y `satisfy` (2026-12-03). |
 | **`RGEN-11`** | Propulsión híbrida (baterías + motor eléctrico + motor de combustión) con biocombustible 100 % | Define el tipo de motor de combustión. | `part def MotorCombustionBiocombustible` con atributo de combustible admitido. |
-| **`RGEN-12`** | Baterías recargables por el motor de combustión y por la frenada regenerativa | Define de dónde sale la energía de recarga en marcha. | **Pendiente (Fase 2)**: hoy no está trazado en ningún punto del modelo. |
+| **`RGEN-12`** | Baterías recargables por el motor de combustión y por la frenada regenerativa | Define de dónde sale la energía de recarga en marcha. | ✅ `ReqRecargaBaterias` + `satisfy` (2026-12-03). |
 | **`RGEN-13`** | Modo puramente eléctrico, sin motor de combustión, con firma térmica y acústica reducida | Exige que las baterías puedan mover el vehículo sin el motor. | `part def PackBateriasTraccion` con capacidad y potencia de descarga. |
 | **`RGEN-16`** | Ser remolcado por otros vehículos a ≥ 65 km/h | La planta debe quedar inactiva sin estorbar el remolcado. | **Pendiente (Fase 2)**. Ya está trazado a nivel `PlataformaUGV` (`09_sistema_ugv.sysml`). |
-| **`RGEN-18`** | **[OPCIONAL]** Movilidad híbrida enchufable | Requiere una entrada de recarga externa. | **Pendiente (Fase 2)**, opcional: hoy no está trazado en ningún punto del modelo. |
+| **`RGEN-18`** | **[OPCIONAL]** Movilidad híbrida enchufable | Requiere una entrada de recarga externa. | ✅ `powerInputRecargaExterna` + `ReqMovilidadHibridaEnchufable` + `satisfy` (2026-12-03). |
 | **`RGEN-14`** | Autonomía total ≥ 8 h o 400 km | Depende del depósito de combustible y del consumo. | Ya está a nivel `PlataformaUGV`; la planta aporta atributos (depósito, consumo) que lo justifican. |
 | **`RGEN-15`** | Autonomía eléctrica ≥ 2 h o 100 km | Depende de la capacidad de la batería. | Ya está a nivel `PlataformaUGV`; la planta aporta `capacidadBateriaKWh`. |
 | **`RGEN-09`** | Modos NORMAL / SIGILOSO | En sigiloso el motor térmico se apaga y todo va por baterías. | El PMS recibe el modo por `controlBus`; enlace con `ModoSigiloso` de `10_comportamiento.sysml`. |

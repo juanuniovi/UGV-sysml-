@@ -42,13 +42,25 @@ Cada bloque es un commit pequeño con mensaje de una línea. Tras cada uno, `spe
 
 ## 8. Documentación y verificación final
 
-- [ ] 8.1 Sincronizar `Modelos/plan_desarrollo_planta_motriz.md`.
-- [ ] 8.2 `grep -rn "satisfy" Modelos`: cada requisito de la planta satisfecho una sola vez.
-- [ ] 8.3 `spec42 check Modelos` y renderizado de las 25 vistas; comparar con la línea base y justificar los cambios.
-- [ ] 8.4 `git diff main --stat`: solo `03_planta_motriz.sysml`, `plan_desarrollo_planta_motriz.md` y los artefactos del cambio.
-- [ ] 8.5 `openspec validate cierre-fase1-2-planta-motriz`.
+- [x] 8.1 Sincronizar `Modelos/plan_desarrollo_planta_motriz.md`.
+- [x] 8.2 `grep -rn "satisfy" Modelos`: cada requisito de la planta satisfecho una sola vez.
+- [x] 8.3 `spec42 check Modelos` y renderizado de las 25 vistas; comparar con la línea base y justificar los cambios.
+- [x] 8.4 `git diff main --stat`: solo `03_planta_motriz.sysml`, `plan_desarrollo_planta_motriz.md` y los artefactos del cambio.
+- [x] 8.5 `openspec validate cierre-fase1-2-planta-motriz`.
 
 ## Workflow follow-up
 
 - Redactar para el equipo (comentario o *issue*, solo con confirmación del autor) la conexión de `powerInputRecargaExterna` y `fuelRefillInlet` en `09_sistema_ugv.sysml` y la revisión de `09`/`10` que pide el Issue #25.
 - `opsx-archive`, merge en `main`, `push` y cierre del Issue #25, con confirmación del autor.
+
+## Registro de validación (2026-12-03)
+
+- `spec42 check Modelos` (elan8.spec42 0.61.1) tras cada commit: `Checked 15 document(s): 0 error(s), 0 warning(s), 0 info(s)`.
+- `spec42 diagram Modelos`: las mismas 25 vistas; las 25 se renderizan sin error y sin mensajes en stderr.
+- Comparación con `main` (`6cda64a`): 16 vistas idénticas. Cambian 9, todas porque muestran la planta motriz o sus requisitos:
+  - `vistaRequisitos`: aparecen los 7 requisitos nuevos (comprobados `ReqRecargaBaterias`, `ReqMovilidadHibridaEnchufable`, `ReqMasaPlantaMotriz`, `ReqPotenciaDescargaBateria`).
+  - `vistaConexionesPlantaMotriz`: aparecen `powerInputRecargaExterna`, `fuelRefillInlet`, `entradaRecargaExterna` y `bocaRepostaje`; aristas 18 → 20 (los dos `binding` nuevos).
+  - `vistaEstructuraPlantaMotriz`: aristas 12 → 14; `vistaEstructuraPlataforma`: el bloque de puertos de la planta pasa de 6 a 8 miembros.
+  - `vistaConexionesPlataforma` (88 → 90), `vistaConexionesPlantaMotrizSistema` (80 → 82), `vistaConexionesSoI` (80 → 82) y `vistaConexionesBarcazaRodaje` (53 → 55): exactamente las dos aristas nuevas; no se pierde ninguna.
+- `satisfy`: los 9 requisitos de la planta aparecen satisfechos una sola vez, en `PlantaMotrizHibrida`.
+- `git diff main --stat`: solo `03_planta_motriz.sysml`, `plan_desarrollo_planta_motriz.md` y los artefactos del cambio.
