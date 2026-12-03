@@ -8,8 +8,8 @@ Cada bloque es un commit pequeño con mensaje de una línea. Tras cada uno, `spe
 
 ## 1. Correcciones de texto
 
-- [ ] 1.1 Comentario de `packBateriasTraccion`: `RGEN-13` → `RGEN-15`.
-- [ ] 1.2 `doc` de `MotorCombustionBiocombustible` (serie como decisión de diseño) y `doc` de `ReqPotenciaMinimaPlataforma` (cita literal de `RLT1-09`).
+- [x] 1.1 Comentario de `packBateriasTraccion`: `RGEN-13` → `RGEN-15`.
+- [x] 1.2 `doc` de `MotorCombustionBiocombustible` (serie como decisión de diseño) y `doc` de `ReqPotenciaMinimaPlataforma` (cita literal de `RLT1-09`).
 
 ## 2. `RGEN-19` y `RLT1-09`
 

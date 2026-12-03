@@ -24,7 +24,7 @@ package SubsistemaPlantaMotriz {
     }
 
     part def MotorCombustionBiocombustible {
-        doc /* Motor de combustion interna compatible con biocombustible 100 % que acciona exclusivamente el generador electrico: arquitectura hibrida serie (RGEN-11) */
+        doc /* Motor de combustion interna compatible con biocombustible 100 % que acciona exclusivamente el generador electrico. La arquitectura hibrida serie es una decision de diseno; RGEN-11 solo exige propulsion hibrida con baterias, motor electrico y motor de combustion compatible con biocombustible 100 % */
         port entradaCombustible : ~PuertoCombustible;
         port ejeSalida : PuertoEjeMecanico;
         port datosGestion : DataBusPort;         // Arranque, parada y estado hacia el PMS
@@ -91,7 +91,7 @@ package SubsistemaPlantaMotriz {
         part depositoCombustible : DepositoCombustible;
         part motorCombustionBiocombustible : MotorCombustionBiocombustible; // HVO 100% (RGEN-11)
         part generadorElectrico : GeneradorElectrico;
-        part packBateriasTraccion : PackBateriasTraccion;          // Autonomia silenciosa >= 2 h (RGEN-13)
+        part packBateriasTraccion : PackBateriasTraccion;          // Autonomia silenciosa >= 2 h o 100 km (RGEN-15)
         part distribucionPotencia : UnidadDistribucionPotencia;
         part convertidorBajaTension : ConvertidorBajaTension;
         part gestionEnergiaPMS : GestionEnergiaPMS;              // Power Management System
@@ -134,7 +134,7 @@ package SubsistemaPlantaMotriz {
 
     requirement def ReqPotenciaMinimaPlataforma {
         subject planta : PlantaMotrizHibrida;
-        doc /* La potencia combinada del sistema de propulsion de ruedas debe ser al menos de 140 kW (RLT1-09). */
+        doc /* La potencia total del sistema de propulsion sera de 140 kW (o 190 CV), como minimo (RLT1-09). */
         require constraint { planta.potenciaNominalKW >= 140.0 }
     }
 
