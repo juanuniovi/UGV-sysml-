@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hoja de Trazabilidad: Necesidades · Problemas · Requisitos — UGV Lote 1</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b101b;
+      --surface: #121a29;
+      --card: #0f1726;
+      --border: #233047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --rose: #fb7185;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .hdr-title h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .hdr-title p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .kpis { display: flex; flex-wrap: wrap; gap: 8px; }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .kpi strong { font-size: 16px; color: var(--blue); }
+    .kpi.ok strong { color: var(--green); }
+    .kpi.warn strong { color: var(--amber); }
+    .kpi.err strong { color: var(--rose); }
+
+    .tabs-bar {
+      background: #0e1524;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 4px; }
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 12px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    .actions { display: flex; gap: 8px; padding: 6px 0; flex-wrap: wrap; }
+    .btn {
+      background: #1b263b;
+      color: var(--text);
+      border: 1px solid #30415f;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #263652; }
+    .btn.primary { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+
+    main { flex: 1; padding: 18px 24px 24px; display: flex; flex-direction: column; min-height: 0; }
+    .pane { display: none; flex-direction: column; gap: 14px; flex: 1; }
+    .pane.active { display: flex; }
+
+    /* TAB 1: MAPA VISUAL DE CONEXIONES */
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .leg-item { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot.ok { background: var(--green); }
+    .dot.sr { background: var(--purple); }
+    .dot.tr { background: var(--amber); }
+    .dot.no { background: var(--rose); }
+
+    .graph-shell {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      overflow-x: auto;
+    }
+    .graph-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.05fr 1.05fr 1.25fr 0.95fr;
+      gap: 54px;
+      min-width: 1020px;
+      z-index: 2;
+    }
+    .graph-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .col { display: flex; flex-direction: column; gap: 6px; }
+    .col-hdr {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--blue);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .node {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+      font-size: 12px;
+      line-height: 1.25;
+      position: relative;
+    }
+    .node:hover { border-color: var(--blue); background: #162238; }
+    .node.selected { border-color: var(--blue); background: #182a45; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35); }
+    .node.related { border-color: rgba(52, 211, 153, 0.65); background: #132535; }
+    .node.dim { opacity: 0.22; }
+    .node-id { font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .node-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .node.req { padding: 4px 8px; font-size: 11.2px; }
+    .node.gap { border-color: rgba(251, 113, 133, 0.55); }
+    .pill-mini {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .pill-mini.err { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+    .pill-mini.ok { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .pill-mini.warn { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
+
+    .inspector {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      font-size: 12.5px;
+    }
+    .inspector h3 { font-size: 15px; color: var(--blue); margin-bottom: 4px; }
+    .inspector code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: #93c5fd; background: #0a101d; padding: 2px 6px; border-radius: 5px; }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #1b263b; border: 1px solid #2e405e; color: #dbeafe; }
+    .tag.sn { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+    .tag.uc { background: rgba(167, 139, 250, 0.14); border-color: rgba(167, 139, 250, 0.35); color: #ddd6fe; }
+    .tag.moe { background: rgba(251, 191, 36, 0.14); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+
+    /* TAB 2: TABLA MAESTRA */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      align-items: center;
+    }
+    .filters input, .filters select {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid #30415f;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+    .filters input { flex: 1; min-width: 220px; }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12.3px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #1d2a40; vertical-align: top; }
+    th { background: #0e1626; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; position: sticky; top: 0; z-index: 2; }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+    .badge-st { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; display: inline-block; }
+    .badge-st.verificable { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+    .badge-st.sr_verificable { background: rgba(167, 139, 250, 0.18); color: #c4b5fd; }
+    .badge-st.true_placeholder { background: rgba(251, 191, 36, 0.16); color: #fde68a; }
+    .badge-st.sin_satisfy { background: rgba(251, 113, 133, 0.18); color: #fda4af; }
+
+    /* TAB 3: MATRIZ Y BRECHAS */
+    .matrix-cell { text-align: center; font-weight: 700; cursor: pointer; border-radius: 6px; }
+    .matrix-cell.zero { color: #334155; cursor: default; font-weight: 400; }
+    .matrix-cell.hit { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .matrix-cell.hit:hover { background: rgba(56, 189, 248, 0.35); }
+    .gaps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .gap-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .gap-card.err { border-color: rgba(251, 113, 133, 0.45); }
+    .gap-card.warn { border-color: rgba(251, 191, 36, 0.45); }
+    .gap-card.ok { border-color: rgba(52, 211, 153, 0.45); }
+    .gap-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; color: #cbd5e1; }
+
+    @media print {
+      body { background: #fff; color: #111; }
+      .tabs-bar, .filters, .actions, .map-toolbar { display: none !important; }
+      .pane { display: flex !important; page-break-after: always; }
+      .table-wrap, .surface, .gap-card { border-color: #ccc; background: #fff; color: #111; }
+      th { background: #eee; color: #111; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-title">
+      <h1>Hoja de Trazabilidad · Necesidades / Problemas / Requisitos (UGV Lote 1)</h1>
+      <p>Extraída directamente de <code>Modelos/00_problema.sysml</code> y <code>Modelos/01..09</code> · CSV Excel en <code>matriz_trazabilidad_ugv.csv</code></p>
+    </div>
+    <div class="kpis" id="kpiBar"></div>
+  </header>
+
+  <div class="tabs-bar">
+    <div class="tabs">
+      <button class="tab active" data-tab="map">1. Mapa de Conexiones</button>
+      <button class="tab" data-tab="table">2. Hoja Maestra Filtrable</button>
+      <button class="tab" data-tab="matrix">3. Matriz SN × Subsistema y Brechas</button>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="exportCsvBtn">⬇ Descargar CSV (Excel)</button>
+      <button class="btn" onclick="window.print()">🖨 Imprimir / PDF</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- PESTAÑA 1: MAPA VISUAL -->
+    <section class="pane active" id="pane-map">
+      <div class="map-toolbar">
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span>Haz clic en cualquier elemento para iluminar su cadena completa:</span>
+          <button class="btn primary" id="toggleCol2">Columna 2: Problemas / Casos de Uso (8 UC)</button>
+          <button class="btn" id="clearSel">Limpiar selección</button>
+        </div>
+        <div class="legend">
+          <span class="leg-item"><span class="dot ok"></span>Verificable + satisfy</span>
+          <span class="leg-item"><span class="dot sr"></span>Fase 3 SR-*</span>
+          <span class="leg-item"><span class="dot tr"></span>Pendiente { true }</span>
+          <span class="leg-item"><span class="dot no"></span>Sin satisfy / 0 reqs</span>
+        </div>
+      </div>
+
+      <div class="inspector" id="inspector">
+        <div>
+          <h3>Inspector de conexiones</h3>
+          <p style="color:var(--muted)">Selecciona una Necesidad (<code>SN_*</code>), un Problema (<code>UC_*</code> / <code>MOE_*</code>), un Requisito o un Subsistema para ver su trazabilidad completa.</p>
+        </div>
+        <div id="inspectorMeta"></div>
+      </div>
+
+      <div class="graph-shell" id="graphShell">
+        <svg class="graph-svg" id="graphSvg"></svg>
+        <div class="graph-grid">
+          <div class="col" id="col-sn"></div>
+          <div class="col" id="col-prob"></div>
+          <div class="col" id="col-req"></div>
+          <div class="col" id="col-sub"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: HOJA MAESTRA -->
+    <section class="pane" id="pane-table">
+      <div class="filters">
+        <input type="search" id="qSearch" placeholder="Buscar por requisito, pliego (RGEN/RLT1/ROPE/RCOM/RNAV), texto o satisfy...">
+        <select id="fSn"><option value="">Todas las Necesidades (SN)</option></select>
+        <select id="fSub"><option value="">Todos los Subsistemas</option></select>
+        <select id="fOwner"><option value="">Todos los Responsables</option></select>
+        <select id="fState">
+          <option value="">Todos los Estados</option>
+          <option value="verificable">Verificable + satisfy</option>
+          <option value="sr_verificable">Fase 3 SR verificable</option>
+          <option value="true_placeholder">Pendiente { true }</option>
+          <option value="sin_satisfy">Sin satisfy</option>
+        </select>
+        <span id="rowCount" style="font-size:12px; color:var(--muted); margin-left:auto;"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Requisito SysML</th>
+              <th>Pliego</th>
+              <th>Necesidades (SN)</th>
+              <th>Problemas (UC) / MoEs</th>
+              <th>Subsistema y Responsable</th>
+              <th>Estado y Satisfy</th>
+              <th>Restricción / Descripción</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: MATRIZ Y BRECHAS -->
+    <section class="pane" id="pane-matrix">
+      <div class="gaps-grid" id="gapsGrid"></div>
+      <div class="table-wrap">
+        <table id="matrixTable"></table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DATA = {"sns": [{"id": "SN_OPS_01", "titulo": "Operación dual no tripulada sin exposición humana", "doc": "Operacion dual no tripulada sin exposicion humana: misiones civiles y militares con concepcion nativa no tripulada y madurez TRL 7 (Contrato §1; RGEN-01, RGEN-04, RGEN-27, ROPE-09).", "stakeholders": ["STK-01", "STK-02", "STK-03", "STK-11"], "ucs": ["UC_NRBQ", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TormentasInvernales", "UC_TransporteLogistico", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_CicloMision"], "moes": ["MOE_18"], "pliego_keys": ["RGEN-01", "RGEN-04", "RGEN-27", "ROPE-09"]}, {"id": "SN_MOD_01", "titulo": "Modularidad, barcaza común e intercambiabilidad", "doc": "Modularidad, barcaza comun e intercambiabilidad de cargas mediante PI-1..PI-4 sin comprometer la estabilidad (RGEN-02, RGEN-03, RGEN-05, RGEN-28, RGEN-29, RLT1-12..14).", "stakeholders": ["STK-02", "STK-03", "STK-06", "STK-10"], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_TormentasInvernales"], "moes": ["MOE_02"], "pliego_keys": ["RGEN-02", "RGEN-03", "RGEN-05", "RGEN-28", "RGEN-29", "RLT1-07", "RLT1-12", "RLT1-13", "RLT1-14"]}, {"id": "SN_MOV_01", "titulo": "Alta movilidad todoterreno y acompañamiento", "doc": "Alta movilidad todoterreno sobre ruedas y acompanamiento a unidades tripuladas dentro de los limites de masa del Lote 1 (RLT1-01..08, RLT1-10, Anexo I §1.2).", "stakeholders": ["STK-03", "STK-05", "STK-09"], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"], "moes": ["MOE_01", "MOE_03", "MOE_05", "MOE_06", "MOE_07", "MOE_08", "MOE_09"], "pliego_keys": ["RLT1-01", "RLT1-02", "RLT1-03", "RLT1-04", "RLT1-05", "RLT1-06", "RLT1-08", "RLT1-10"]}, {"id": "SN_ENE_01", "titulo": "Propulsión híbrida, autonomía y sigilo térmico/acústico", "doc": "Propulsion hibrida sostenible (biocombustible 100 %), autonomia prolongada, sigilo acustico-termico electrico y opciones enchufable/exportacion (RGEN-11..15, RGEN-18/19, RLT1-09).", "stakeholders": ["STK-02", "STK-03", "STK-08"], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz"], "moes": ["MOE_04", "MOE_10", "MOE_11", "MOE_17"], "pliego_keys": ["RGEN-11", "RGEN-12", "RGEN-13", "RGEN-14", "RGEN-15", "RGEN-18", "RGEN-19", "RLT1-09"]}, {"id": "SN_AUT_01", "titulo": "Modos de operación, autonomía supervisada y evasión", "doc": "Modos Fuera de linea, Teleoperado y Autonomo (5 submodos), deteccion/evasion en modo NORMAL y SIGILOSO, y frenado progresivo inhabilitable (RGEN-09, RGEN-17, ROPE-01..03, ROPE-05..10).", "stakeholders": ["STK-03", "STK-05", "STK-07"], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"], "moes": [], "pliego_keys": ["RGEN-09", "RGEN-17", "ROPE-01", "ROPE-02", "ROPE-03", "ROPE-05", "ROPE-06", "ROPE-07", "ROPE-10"]}, {"id": "SN_NAV_01", "titulo": "Navegación resiliente en entornos GNSS denegado", "doc": "Navegacion resiliente en entornos con GNSS denegado o degradado mediante >= 3 tecnologias independientes durante al menos 5 km (RNAV-01).", "stakeholders": ["STK-03", "STK-05"], "ucs": ["UC_ISTAR", "UC_SAR_MEDEVAC", "UC_NRBQ", "UC_MantenimientoPaz"], "moes": ["MOE_14"], "pliego_keys": ["RNAV-01"]}, {"id": "SN_COM_01", "titulo": "Comunicaciones robustas LOS/BLOS y auto-recuperación", "doc": "Comunicaciones robustas LOS/BLOS (>= 20 km) con alternativas 5G/radio militar/SATCOM, TRANSEC/COMSEC, deteccion de degradacion y auto-recuperacion (RCOM-01..05).", "stakeholders": ["STK-03", "STK-05", "STK-07", "STK-09"], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_SistemaNodriza"], "moes": ["MOE_15"], "pliego_keys": ["RCOM-01", "RCOM-02", "RCOM-03", "RCOM-04", "RCOM-05", "RSW-06"]}, {"id": "SN_CON_01", "titulo": "Puesto de mando portable y consciencia situacional 360°", "doc": "Puesto de mando portable (PMP y CPT) y consciencia situacional 360 diurna/nocturna/termica, iluminacion protegida, video STANAG 4609 y baja carga cognitiva (RGEN-20..22, RPdO-01..08, RSW-01..08).", "stakeholders": ["STK-04", "STK-05", "STK-06", "STK-07", "STK-09"], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"], "moes": [], "pliego_keys": ["RGEN-20", "RGEN-21", "RGEN-22", "RPdO-01", "RPdO-02", "RPdO-03", "RPdO-04", "RPdO-05", "RPdO-06", "RPdO-07", "RPdO-08", "RSW-07", "RSW-08"]}, {"id": "SN_UXV_01", "titulo": "Apoyo aéreo orgánico (UAV) y capacidad nodriza UxV", "doc": "Apoyo aereo organico mediante UAV (Teleoperado y Cautivo Virtual) y capacidad nodriza para recarga y despliegue de otros UxV (RGEN-05, ROPE-04, RLT1-13 CP-09/10).", "stakeholders": ["STK-03", "STK-05", "STK-09"], "ucs": ["UC_SistemaNodriza", "UC_ISTAR"], "moes": [], "pliego_keys": ["ROPE-04"]}, {"id": "SN_LOG_01", "titulo": "Despliegue estratégico, arrastre, recuperación y 1er escalón", "doc": "Despliegue estrategico aereo/terrestre, arrastre de remolque >= 3000 kg, remolcado >= 65 km/h, auto-recuperacion y mantenimiento sencillo de 1er escalon (RGEN-07/08/10/16/23..26, RLT1-14).", "stakeholders": ["STK-08", "STK-10"], "ucs": ["UC_TransporteLogistico", "UC_CicloMision", "UC_TormentasInvernales"], "moes": ["MOE_12", "MOE_13"], "pliego_keys": ["RGEN-07", "RGEN-08", "RGEN-10", "RGEN-16", "RGEN-23", "RGEN-24", "RGEN-25", "RGEN-26"]}, {"id": "SN_PRO_01", "titulo": "Supervivencia ambiental extrema y protección modular", "doc": "Supervivencia ambiental extrema (hasta -30 C, proteccion de faros) y proteccion modular balistica/autodefensa en escenarios hostiles (RGEN-06, RGEN-21, RLT1-11, RLT1-13 CP-04, §6).", "stakeholders": ["STK-02", "STK-03", "STK-11"], "ucs": ["UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_NRBQ"], "moes": ["MOE_16"], "pliego_keys": ["RGEN-06", "RLT1-11"]}], "ucs": [{"id": "UC_NRBQ", "doc": "Barrido y alerta en escenario NRBQ minimizando exposicion humana (Anexo I §6)."}, {"id": "UC_ISTAR", "doc": "Inteligencia, vigilancia, adquisicion de objetivos y reconocimiento con CP-05 y UAV (Anexo I §6)."}, {"id": "UC_SAR_MEDEVAC", "doc": "Busqueda, rescate y evacuacion medica segura en lanzadera con CP-08 (Anexo I §6)."}, {"id": "UC_TormentasInvernales", "doc": "Apertura y mantenimiento de viales bajo nieve/hielo hasta -30 C con CP-01 (Anexo I §6)."}, {"id": "UC_TransporteLogistico", "doc": "Transporte de suministros (CP-07) y arrastre de remolque (CP-14) en solitario o convoy (Anexo I §6)."}, {"id": "UC_SistemaNodriza", "doc": "Transporte, recarga y proyeccion de UAV/UGV ligeros con CP-09 y CP-10 (Anexo I §6)."}, {"id": "UC_MantenimientoPaz", "doc": "Patrulla disuasoria y estabilizacion con autoproteccion RWS CP-04 y proteccion modular (Anexo I §6)."}, {"id": "UC_CicloMision", "doc": "Planeamiento offline, ejecucion teleoperada/autonoma, finalizacion, mantenimiento y entrega de datos (ROPE-07)."}], "moes": [{"id": "MOE_01", "tipo": "Masa", "doc": "Tara plataforma: umbral 3500..7000 kg (RLT1-06). Objetivo: no especificado.", "pliego": ["RLT1-06"]}, {"id": "MOE_02", "tipo": "Masa", "doc": "Carga util minima: umbral >= 2000 kg (RLT1-07). Objetivo: no especificado.", "pliego": ["RLT1-07"]}, {"id": "MOE_03", "tipo": "Masa", "doc": "Masa maxima en orden de mision: umbral <= 9000 kg (RLT1-08).", "pliego": ["RLT1-08"]}, {"id": "MOE_04", "tipo": "Potencia", "doc": "Potencia total de propulsion: umbral >= 140 kW / 190 CV (RLT1-09).", "pliego": ["RLT1-09"]}, {"id": "MOE_05", "tipo": "Velocidad", "doc": "Velocidad maxima en carretera: umbral >= 75 km/h (RLT1-03.a).", "pliego": ["RLT1-03.a"]}, {"id": "MOE_06", "tipo": "Velocidad", "doc": "Velocidad maxima campo a traves: umbral >= 50 km/h (RLT1-03.b).", "pliego": ["RLT1-03.b"]}, {"id": "MOE_07", "tipo": "Real", "doc": "Pendiente maxima superable: frontal >= 60 % y lateral >= 30 % (RLT1-03.c/d).", "pliego": ["RLT1-03.c"]}, {"id": "MOE_08", "tipo": "Longitud", "doc": "Obstaculo vertical: umbral >= 30 cm; objetivo deseable 40 cm (RLT1-03.e).", "pliego": ["RLT1-03.e"]}, {"id": "MOE_09", "tipo": "Longitud", "doc": "Vadeo sin preparacion: umbral >= 0.75 m en agua dulce y salada (RLT1-10).", "pliego": ["RLT1-10"]}, {"id": "MOE_10", "tipo": "Real", "doc": "Autonomia total: umbral >= 8 h o >= 400 km (RGEN-14).", "pliego": ["RGEN-14"]}, {"id": "MOE_11", "tipo": "Real", "doc": "Autonomia puramente electrica: umbral >= 2 h o >= 100 km (RGEN-15).", "pliego": ["RGEN-15"]}, {"id": "MOE_12", "tipo": "Masa", "doc": "Arrastre remolque trasero STANAG 4101: umbral >= 3000 kg; gancho escamoteable deseable (RGEN-10, RLT1-14).", "pliego": ["RGEN-10", "RLT1-14"]}, {"id": "MOE_13", "tipo": "Velocidad", "doc": "Velocidad de remolcado pasivo: umbral >= 65 km/h (RGEN-16).", "pliego": ["RGEN-16"]}, {"id": "MOE_14", "tipo": "Longitud", "doc": "Navegacion autonoma sin GNSS: umbral >= 5 km con >= 3 tecnologias independientes (RNAV-01).", "pliego": ["RNAV-01"]}, {"id": "MOE_15", "tipo": "Longitud", "doc": "Alcance comunicaciones BLOS: umbral >= 20 km (RCOM-02); [OPCIONAL] fibra >= 100 m (RCOM-05).", "pliego": ["RCOM-02", "RCOM-05"]}, {"id": "MOE_16", "tipo": "Real", "doc": "Operacion climatica extrema: resistencia ambiental RGEN-06 y operacion hasta -30 C (Anexo I §6).", "pliego": ["RGEN-06"]}, {"id": "MOE_17", "tipo": "Potencia", "doc": "[OPCIONAL] Exportacion externa >= 120 kW (RGEN-19) y movilidad hibrida enchufable (RGEN-18).", "pliego": ["RGEN-18", "RGEN-19"]}, {"id": "MOE_18", "tipo": "Integer", "doc": "Madurez tecnologica: salto TRL 4 -> TRL 7 (Contrato §1).", "pliego": []}], "reqs": [{"id": "ReqBarcazaComun", "sysml_name": "ReqBarcazaComun", "file": "01_barcaza.sysml", "subsistema": "01 · Barcaza", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "BarcazaEstructural", "doc": "La plataforma debe basarse en una arquitectura de barcaza comun y modular para toda la familia de variantes del lote (RGEN-03).", "constraint": "true", "pliego": ["RGEN-03"], "satisfy": "BarcazaEstructural", "deps": [], "estado": "true_placeholder", "sns": ["SN_MOD_01"], "moes": [], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_TormentasInvernales"]}, {"id": "ReqProteccionCascoEnV", "sysml_name": "ReqProteccionCascoEnV", "file": "01_barcaza.sysml", "subsistema": "01 · Barcaza", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "ChasisProtegidoEnV", "doc": "El chasis inferior debe incorporar geometria en V para desviar la onda de choque de minas e IEDs.", "constraint": "chasis.nivelProteccionSTANAG >= 1", "pliego": [], "satisfy": "BarcazaEstructural (by chasisProtegidoEnV)", "deps": [], "estado": "verificable", "sns": ["SN_MOD_01", "SN_PRO_01"], "moes": [], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_TormentasInvernales", "UC_NRBQ"]}, {"id": "ReqCabestranteAutoRecuperacion", "sysml_name": "ReqCabestranteAutoRecuperacion", "file": "01_barcaza.sysml", "subsistema": "01 · Barcaza", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "CabestranteAutoRecuperacion", "doc": "Capacidad de auto-recuperacion del vehiculo mediante cabestrante motorizado y puntos de anclaje con eslingas (RGEN-23, RGEN-26).", "constraint": "cabestrante.capacidadTiroKN >= 50.0", "pliego": ["RGEN-23", "RGEN-26"], "satisfy": "BarcazaEstructural (by cabestranteAutoRecuperacion)", "deps": [], "estado": "verificable", "sns": ["SN_LOG_01"], "moes": [], "ucs": ["UC_TransporteLogistico", "UC_CicloMision", "UC_TormentasInvernales"]}, {"id": "ReqGanchoSTANAG4101", "sysml_name": "ReqGanchoSTANAG4101", "file": "01_barcaza.sysml", "subsistema": "01 · Barcaza", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "GanchoRemolqueSTANAG", "doc": "Puntos de anclaje de remolque compatibles con el estandar militar STANAG 4101 para arrastre >= 3000 kg (RGEN-10).", "constraint": "true", "pliego": ["RGEN-10"], "satisfy": "BarcazaEstructural (by ganchoRemolqueSTANAG4101)", "deps": [], "estado": "true_placeholder", "sns": ["SN_LOG_01"], "moes": ["MOE_12"], "ucs": ["UC_TransporteLogistico", "UC_CicloMision", "UC_TormentasInvernales"]}, {"id": "ReqMasaTaraPlataforma", "sysml_name": "ReqMasaTaraPlataforma", "file": "01_barcaza.sysml", "subsistema": "01 · Barcaza", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "BarcazaEstructural", "doc": "La masa en vacio o tara de la plataforma con ruedas debe situarse entre 3500 y 7000 kg (RLT1-06, Anexo I §3.2.1).", "constraint": "barcaza.masa >= 3500.0 and barcaza.masa <= 7000.0", "pliego": ["RLT1-06"], "satisfy": "BarcazaEstructural", "deps": [], "estado": "verificable", "sns": ["SN_MOV_01"], "moes": ["MOE_01"], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"]}, {"id": "ReqTraccionRuedas", "sysml_name": "ReqTraccionRuedas", "file": "02_tren_rodaje.sysml", "subsistema": "02 · Tren Rodaje", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "TrenRodajeRuedas", "doc": "El Sistema UGV a desarrollar se basara en un tren con traccion de ruedas para alcanzar mayores velocidades en terrenos llanos y consolidados (RLT1-01).", "constraint": "true", "pliego": ["RLT1-01"], "satisfy": "TrenRodajeRuedas", "deps": [], "estado": "true_placeholder", "sns": ["SN_MOV_01"], "moes": [], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"]}, {"id": "ReqConfiguracionMultirrueda", "sysml_name": "ReqConfiguracionMultirrueda", "file": "02_tren_rodaje.sysml", "subsistema": "02 · Tren Rodaje", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "TrenRodajeRuedas", "doc": "El tren de traccion basado en ruedas podra ser 4x4, 6x6 u 8x8, contando con elevadas capacidades de movilidad off-road (RLT1-02).", "constraint": "rodaje.numeroRuedas >= 4 and rodaje.numeroRuedas <= 8", "pliego": ["RLT1-02"], "satisfy": "TrenRodajeRuedas", "deps": [], "estado": "verificable", "sns": ["SN_MOV_01"], "moes": [], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"]}, {"id": "ReqPrestacionesMovilidad", "sysml_name": "ReqPrestacionesMovilidad", "file": "02_tren_rodaje.sysml", "subsistema": "02 · Tren Rodaje", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "TrenRodajeRuedas", "doc": "Movilidad todoterreno: velocidad en carretera >= 75 km/h, campo a traves >= 50 km/h, pendiente frontal >= 60% y lateral >= 30% (RLT1-03).", "constraint": "true", "pliego": ["RLT1-03"], "satisfy": "TrenRodajeRuedas", "deps": [], "estado": "true_placeholder", "sns": ["SN_MOV_01"], "moes": ["MOE_05", "MOE_06", "MOE_07", "MOE_08"], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"]}, {"id": "ReqTraccionIndependienteRueda", "sysml_name": "ReqTraccionIndependienteRueda", "file": "02_tren_rodaje.sysml", "subsistema": "02 · Tren Rodaje", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "RuedaTraccionIndependiente", "doc": "Se debera implementar traccion directa e independiente en cada rueda (RLT1-04).", "constraint": "rueda.parNominalNm > 0.0", "pliego": ["RLT1-04"], "satisfy": "TrenRodajeRuedas (by ruedas)", "deps": [], "estado": "verificable", "sns": ["SN_MOV_01"], "moes": [], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"]}, {"id": "ReqSuspensionRegulableRetractil", "sysml_name": "ReqSuspensionRegulableRetractil", "file": "02_tren_rodaje.sysml", "subsistema": "02 · Tren Rodaje", "responsable": "José Escobedo (@josescobedov)", "nivel": "Fase 1-2 · Contractual", "subject": "SuspensionNeumaticaRegulable", "doc": "Se debera implementar un sistema de suspension neumatica retractil y regulable, independiente en cada brazo de cada rueda con altura >= 350 mm (RLT1-05).", "constraint": "suspension.alturaDespejeMaximaMm >= 350.0 and suspension.esRetractilTransporte == true", "pliego": ["RLT1-05"], "satisfy": "TrenRodajeRuedas (by suspensionNeumatica)", "deps": [], "estado": "verificable", "sns": ["SN_MOV_01"], "moes": [], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"]}, {"id": "ReqPotenciaMinimaPlataforma", "sysml_name": "ReqPotenciaMinimaPlataforma", "file": "03_planta_motriz.sysml", "subsistema": "03 · Planta Motriz", "responsable": "César Bobes (@cesarbobes)", "nivel": "Fase 1-2 · Contractual", "subject": "PlantaMotrizHibrida", "doc": "La potencia combinada del sistema de propulsion de ruedas debe ser al menos de 140 kW (RLT1-09).", "constraint": "planta.potenciaNominalKW >= 140.0", "pliego": ["RLT1-09"], "satisfy": "", "deps": [], "estado": "sin_satisfy", "sns": ["SN_ENE_01"], "moes": ["MOE_04"], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz"]}, {"id": "ReqExportacionEnergia", "sysml_name": "ReqExportacionEnergia", "file": "03_planta_motriz.sysml", "subsistema": "03 · Planta Motriz", "responsable": "César Bobes (@cesarbobes)", "nivel": "Fase 1-2 · Contractual", "subject": "PlantaMotrizHibrida", "doc": "Capacidad de exportacion de energia a consumidores externos de al menos 120 kW (RGEN-19).", "constraint": "true", "pliego": ["RGEN-19"], "satisfy": "", "deps": [], "estado": "sin_satisfy", "sns": ["SN_ENE_01"], "moes": ["MOE_17"], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz"]}, {"id": "ReqFrenadoAutomaticoColision", "sysml_name": "ReqFrenadoAutomaticoColision", "file": "04_1_control.sysml", "subsistema": "04.1 · Control", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaControl", "doc": "El UGV debera tener una funcion de frenado automatico ante riesgo de colision ejecutada de forma progresiva siempre que sea posible, pudiendo ser inhabilitada manualmente para evitar bloqueos por falsos senuelos (RGEN-17).", "constraint": "true", "pliego": ["RGEN-17"], "satisfy": "PlataformaUGV (by control)", "deps": [], "estado": "true_placeholder", "sns": ["SN_AUT_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"]}, {"id": "ReqModoTeleoperado", "sysml_name": "ReqModoTeleoperado", "file": "04_1_control.sysml", "subsistema": "04.1 · Control", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaControl", "doc": "El UGV dispondra de un modo de operacion teleoperado gobernable de forma remota desde las estaciones de control (CPT en LOS y PMP en BLOS), durante el cual se desactivan las consignas de guiado y planificacion de la autonomia (ROPE-01).", "constraint": "true", "pliego": ["ROPE-01"], "satisfy": "PlataformaUGV (by control)", "deps": [], "estado": "true_placeholder", "sns": ["SN_AUT_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"]}, {"id": "ReqSubmodosNavegacionAutonoma", "sysml_name": "ReqSubmodosNavegacionAutonoma", "file": "04_1_control.sysml", "subsistema": "04.1 · Control", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaControl", "doc": "El modo AUTONOMO o de navegacion autonoma incorporara al menos cinco submodos habilitables y deshabilitables antes y durante la mision: navegacion por puntos de paso (waypoints), navegacion mediante punto de destino, regreso autonomo al origen o punto anterior (vuelta a casa), seguimiento automatico de personas o vehiculos (Follow-Me) y shuttle o lanzadera entre dos puntos (ROPE-05).", "constraint": "true", "pliego": ["ROPE-05"], "satisfy": "PlataformaUGV (by control)", "deps": [], "estado": "true_placeholder", "sns": ["SN_AUT_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"]}, {"id": "ReqNavegacionGNSSDenegado", "sysml_name": "ReqNavegacionGNSSDenegado", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaNavegacion", "doc": "Navegacion autonoma precisa ante inhibicion de senal satelital (RNAV-01).", "constraint": "true", "pliego": ["RNAV-01"], "satisfy": "PlataformaUGV (by navegacion)", "deps": [], "estado": "true_placeholder", "sns": ["SN_NAV_01"], "moes": ["MOE_14"], "ucs": ["UC_ISTAR", "UC_SAR_MEDEVAC", "UC_NRBQ", "UC_MantenimientoPaz"]}, {"id": "ReqDeteccionObstaculosModoSigiloso", "sysml_name": "ReqDeteccionObstaculosModoSigiloso", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaNavegacion", "doc": "Deteccion de obstaculos estaticos y dinamicos mediante tecnologias radiantes (LiDAR, radar) y no radiantes (camaras opticas y termica), con activacion/desactivacion de tecnologias radiantes entre modo NORMAL y SIGILOSO desde los Equipos de Control en cualquier Modo de Operacion (RGEN-09).", "constraint": "true", "pliego": ["RGEN-09"], "satisfy": "PlataformaUGV (by navegacion)", "deps": [], "estado": "true_placeholder", "sns": ["SN_AUT_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"]}, {"id": "ReqConcienciaSituacionalVisionSensores", "sysml_name": "ReqConcienciaSituacionalVisionSensores", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaNavegacion", "doc": "El UGV dispondra de medios de captacion de imagen y sensores que aporten conciencia situacional, faciliten la teleoperacion y el trabajo con implementos, incluyendo visualizacion de implementos y estado del tren de rodaje mediante transductores de contacto y dinamicos, imagenes independientes de cada lateral, vision de profundidad en 360 grados y camara termica que identifique puntos calientes (RGEN-22).", "constraint": "true", "pliego": ["RGEN-22"], "satisfy": "PlataformaUGV (by navegacion)", "deps": [], "estado": "true_placeholder", "sns": ["SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "ReqDeteccionEvasionObstaculos", "sysml_name": "ReqDeteccionEvasionObstaculos", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaNavegacion", "doc": "El sistema en su modo AUTONOMO debera tener la capacidad de \"Detectar y Evadir\" obstaculos estaticos y dinamicos, que se interpongan en la trayectoria del UGV, y lo debera realizar independientemente de si se encuentra en Modo de Deteccion NORMAL o SIGILOSO. Esto incluye recalcular trayectorias, dar marcha atras, volverse y buscar otras alternativas, etc. (ROPE-06).", "constraint": "true", "pliego": ["ROPE-06"], "satisfy": "PlataformaUGV (by navegacion)", "deps": [], "estado": "true_placeholder", "sns": ["SN_AUT_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"]}, {"id": "SR-CAM-01", "sysml_name": "SR_CAM_01", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 3 · Solución (SR)", "subject": "SubsistemaCamaras", "doc": "El subsistema de camaras shall adquirir una vision 360 grados en profundidad mediante 4 camaras opticas de esquina (Requisito derivado de diseno interno de solucion, alcance >= 15 m).", "constraint": "cam.numCamarasOpticasEsquina == 4 and cam.coberturaOpticaTotalDeg >= 360.0 and cam.alcanceProfundidadMinMetros >= 15.0", "pliego": ["RGEN-22"], "satisfy": "SubsistemaCamaras", "deps": ["ReqConcienciaSituacionalVisionSensores (derivado de)", "CamarasOpticas360 (refina)"], "estado": "sr_verificable", "sns": ["SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "SR-CAM-02", "sysml_name": "SR_CAM_02", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 3 · Solución (SR)", "subject": "SubsistemaCamaras", "doc": "El subsistema de camaras shall disponer de 2 camaras termicas (delantera y trasera) con identificacion de puntos calientes a al menos 150 m (Requisito derivado de diseno interno de solucion).", "constraint": "cam.numCamarasTermicas == 2 and cam.alcanceTermicoMinMetros >= 150.0", "pliego": ["RGEN-22"], "satisfy": "SubsistemaCamaras", "deps": ["ReqConcienciaSituacionalVisionSensores (derivado de)", "CamaraTermicaNocturna (refina)"], "estado": "sr_verificable", "sns": ["SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "SR-CAM-03", "sysml_name": "SR_CAM_03", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 3 · Solución (SR)", "subject": "SubsistemaCamaras", "doc": "El subsistema de camaras shall integrar 2 camaras laterales independientes para supervision de implementos y flancos del UGV (Requisito derivado de diseno interno de solucion).", "constraint": "cam.numCamarasLaterales == 2", "pliego": ["RGEN-22"], "satisfy": "SubsistemaCamaras", "deps": ["ReqConcienciaSituacionalVisionSensores (derivado de)", "CamaraLateralImplementos (refina)"], "estado": "sr_verificable", "sns": ["SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "SR-SEN-01", "sysml_name": "SR_SEN_01", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 3 · Solución (SR)", "subject": "SubsistemaSensores", "doc": "El subsistema de sensores shall integrar 2 radares 4D (delantero y trasero) con deteccion de velocidad radial y alcance >= 120 m (Requisito derivado de diseno interno de solucion).", "constraint": "sen.numRadares4D == 2 and sen.percepcion4DActiva and sen.alcanceRadarMinMetros >= 120.0", "pliego": ["ROPE-06"], "satisfy": "SubsistemaSensores", "deps": ["ReqDeteccionEvasionObstaculos (derivado de)", "SensorRadar (refina)"], "estado": "sr_verificable", "sns": ["SN_AUT_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"]}, {"id": "SR-SEN-02", "sysml_name": "SR_SEN_02", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 3 · Solución (SR)", "subject": "SubsistemaSensores", "doc": "El subsistema de sensores shall integrar 1 LiDAR 3D en posicion superior capaz de generar mapas 360 grados con alcance >= 100 m (Requisito derivado de diseno interno de solucion).", "constraint": "sen.numLidars3D == 1 and sen.coberturaLidarHorizontalDeg >= 360.0 and sen.alcanceLidarMinMetros >= 100.0", "pliego": ["ROPE-06"], "satisfy": "SubsistemaSensores", "deps": ["ReqDeteccionEvasionObstaculos (derivado de)", "SensorLidar (refina)"], "estado": "sr_verificable", "sns": ["SN_AUT_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"]}, {"id": "SR-SEN-03", "sysml_name": "SR_SEN_03", "file": "04_2_navegacion.sysml", "subsistema": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 3 · Solución (SR)", "subject": "SubsistemaSensores", "doc": "El subsistema de sensores shall inhibir la emision radiante de los 2 radares 4D y del LiDAR 3D superior al recibir la orden de modo SIGILOSO (Requisito derivado de diseno interno de solucion).", "constraint": "sen.soportaInhibicionSigilosa", "pliego": ["RGEN-09"], "satisfy": "SubsistemaSensores", "deps": ["ReqDeteccionObstaculosModoSigiloso (derivado de)", "SubsistemaSensores (refina)"], "estado": "sr_verificable", "sns": ["SN_AUT_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ"]}, {"id": "ReqConscienciaSituacionalIluminacion360", "sysml_name": "ReqConscienciaSituacionalIluminacion360", "file": "04_3_iluminacion.sysml", "subsistema": "04.3 · Iluminación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaIluminacion", "doc": "El UGV debera disponer de medios de iluminacion perimetral en 360 grados para apoyar la consciencia situacional del operador y el trabajo nocturno o en baja visibilidad (RGEN-20).", "constraint": "true", "pliego": ["RGEN-20"], "satisfy": "SistemaIluminacion", "deps": [], "estado": "true_placeholder", "sns": ["SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "SR-ILU-01", "sysml_name": "SR_ILU_01", "file": "04_3_iluminacion.sysml", "subsistema": "04.3 · Iluminación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 3 · Solución (SR)", "subject": "SistemaIluminacion", "doc": "El sistema de iluminacion shall desplegar 4 focos en los puntos cardinales con apertura de 90 a 120 grados para cobertura perimetral de 360 grados (Requisito derivado de diseno interno de solucion).", "constraint": "ilum.numFocos == 4 and ilum.anguloFocoMinDeg >= 90.0 and ilum.anguloFocoMaxDeg <= 120.0 and ilum.anguloCoberturaDeg >= 360.0", "pliego": ["RGEN-20"], "satisfy": "SistemaIluminacion", "deps": ["ReqConscienciaSituacionalIluminacion360 (derivado de)", "SistemaIluminacion (refina)"], "estado": "sr_verificable", "sns": ["SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "SR-ILU-02", "sysml_name": "SR_ILU_02", "file": "04_3_iluminacion.sysml", "subsistema": "04.3 · Iluminación", "responsable": "Eloy Suárez (@EloySuarezCostales)", "nivel": "Fase 3 · Solución (SR)", "subject": "SistemaIluminacion", "doc": "El sistema de iluminacion shall permitir la regulacion dinamica de intensidad entre 0 y 100 por ciento mediante consigna ROS2 (Requisito derivado de diseno interno de solucion).", "constraint": "ilum.intensidadModificableROS and ilum.rangoRegulacionMinPorcentaje == 0.0 and ilum.rangoRegulacionMaxPorcentaje == 100.0", "pliego": ["RGEN-20"], "satisfy": "SistemaIluminacion", "deps": ["ReqConscienciaSituacionalIluminacion360 (derivado de)", "Intensidad (refina)"], "estado": "sr_verificable", "sns": ["SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "ReqEnlaceLOS", "sysml_name": "ReqEnlaceLOS", "file": "05_comunicaciones.sysml", "subsistema": "05 · Comunicaciones", "responsable": "Pelayo Pache (@PelayoPacheRodriguez)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaComunicacionesEmbarcado", "doc": "Enlace tactico en linea de vista con CPT (RCOM-01)", "constraint": "true", "pliego": ["RCOM-01"], "satisfy": "SistemaComunicacionesEmbarcado", "deps": [], "estado": "true_placeholder", "sns": ["SN_COM_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_SistemaNodriza"]}, {"id": "ReqEnlaceBLOS", "sysml_name": "ReqEnlaceBLOS", "file": "05_comunicaciones.sysml", "subsistema": "05 · Comunicaciones", "responsable": "Pelayo Pache (@PelayoPacheRodriguez)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaComunicacionesEmbarcado", "doc": "Enlace fuera de linea de vista y rele UAV (RCOM-02)", "constraint": "true", "pliego": ["RCOM-02"], "satisfy": "SistemaComunicacionesEmbarcado", "deps": [], "estado": "true_placeholder", "sns": ["SN_COM_01"], "moes": ["MOE_15"], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_SistemaNodriza"]}, {"id": "ReqSeguridadCOMSEC", "sysml_name": "ReqSeguridadCOMSEC", "file": "05_comunicaciones.sysml", "subsistema": "05 · Comunicaciones", "responsable": "Pelayo Pache (@PelayoPacheRodriguez)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaComunicacionesEmbarcado", "doc": "Seguridad COMSEC y proteccion electronica (RCOM-03)", "constraint": "true", "pliego": ["RCOM-03"], "satisfy": "SistemaComunicacionesEmbarcado", "deps": [], "estado": "true_placeholder", "sns": ["SN_COM_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_SistemaNodriza"]}, {"id": "ReqProtocolosPACE", "sysml_name": "ReqProtocolosPACE", "file": "05_comunicaciones.sysml", "subsistema": "05 · Comunicaciones", "responsable": "Pelayo Pache (@PelayoPacheRodriguez)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaComunicacionesEmbarcado", "doc": "Pila de protocolos tacticos Plan PACE y prioridad de telemando (RSW-06)", "constraint": "true", "pliego": ["RSW-06"], "satisfy": "SistemaComunicacionesEmbarcado", "deps": [], "estado": "true_placeholder", "sns": ["SN_COM_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_SistemaNodriza"]}, {"id": "ReqFailsafeEnlace", "sysml_name": "ReqFailsafeEnlace", "file": "05_comunicaciones.sysml", "subsistema": "05 · Comunicaciones", "responsable": "Pelayo Pache (@PelayoPacheRodriguez)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaComunicacionesEmbarcado", "doc": "Parada de seguridad por perdida de enlace (RGEN-17)", "constraint": "true", "pliego": ["RGEN-17"], "satisfy": "SistemaComunicacionesEmbarcado", "deps": [], "estado": "true_placeholder", "sns": ["SN_AUT_01", "SN_COM_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ", "UC_SistemaNodriza"]}, {"id": "ReqSupervisionYModosPMP", "sysml_name": "ReqSupervisionYModosPMP", "file": "06_estaciones_control.sysml", "subsistema": "06 · Estaciones Control", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "PuestoMandoPortable", "doc": "El Puesto de Mando Portable permitira planificar misiones en modo FUERA DE LINEA y gobernar el UGV a distancia tanto en modo TELEOPERADO como mediante supervision de navegacion en modo AUTONOMO (ROPE-01, RPdO-01).", "constraint": "pmp.soportaPlanificacionFueraDeLinea and pmp.soportaControlTeleoperado and pmp.soportaSupervisionAutonoma", "pliego": ["ROPE-01", "RPdO-01"], "satisfy": "PuestoMandoPortable", "deps": [], "estado": "verificable", "sns": ["SN_AUT_01", "SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ", "UC_MantenimientoPaz"]}, {"id": "ReqTeleoperacionYVideoUAVPMP", "sysml_name": "ReqTeleoperacionYVideoUAVPMP", "file": "06_estaciones_control.sysml", "subsistema": "06 · Estaciones Control", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "PuestoMandoPortable", "doc": "Desde el Puesto de Mando Portable en modo TELEOPERADO el operador podra controlar direccion, aceleracion, frenado, funciones del vehiculo y cargas utiles, seleccionando y visualizando imagenes del UGV y del UAV de Apoyo (ROPE-02, ROPE-03, RPdO-07).", "constraint": "pmp.soportaControlDirectoYCargas and pmp.visualizaVideoUAVApoyo and pmp.seleccionFlexibleImagenes", "pliego": ["ROPE-02", "ROPE-03", "RPdO-07"], "satisfy": "PuestoMandoPortable", "deps": [], "estado": "verificable", "sns": ["SN_AUT_01", "SN_CON_01", "SN_UXV_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ", "UC_MantenimientoPaz", "UC_SistemaNodriza"]}, {"id": "ReqPortabilidadYArquitecturaPMP", "sysml_name": "ReqPortabilidadYArquitecturaPMP", "file": "06_estaciones_control.sysml", "subsistema": "06 · Estaciones Control", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "PuestoMandoPortable", "doc": "El Puesto de Mando Portable sera movil y embarcable en vehiculo/shelter, transportable en maletas/baules rugerizados con pergola, mesas y sillas, y dispondra de 3 interfaces independientes (conduccion, mision y carga util) con conduccion y mision operadas por un mismo individuo (Anexo I §1.3, RPdO-01, RPdO-05, RPdO-06).", "constraint": "pmp.embarcableEnVehiculoShelter and pmp.transportableEnBaulRugerizado and pmp.numInterfacesIndependientes == 3 and pmp.conduccionYMisionUnOperador and pmp.incluyePergolaMesasSillas", "pliego": ["RPdO-01", "RPdO-05", "RPdO-06"], "satisfy": "PuestoMandoPortable", "deps": [], "estado": "verificable", "sns": ["SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "ReqConmutacionModoDeteccionPMP", "sysml_name": "ReqConmutacionModoDeteccionPMP", "file": "06_estaciones_control.sysml", "subsistema": "06 · Estaciones Control", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "PuestoMandoPortable", "doc": "El cambio entre los modos de deteccion de obstaculos NORMAL y SIGILOSO podra realizarse desde el Puesto de Mando Portable y actuara en cualquiera de los Modos de Operacion del UGV (RGEN-09).", "constraint": "pmp.conmutacionNormalSigilosoActiva and pmp.conmutacionEnTodosLosModos", "pliego": ["RGEN-09"], "satisfy": "PuestoMandoPortable", "deps": [], "estado": "verificable", "sns": ["SN_AUT_01", "SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ", "UC_MantenimientoPaz"]}, {"id": "ReqTeleoperacionYVideoUAVCPT", "sysml_name": "ReqTeleoperacionYVideoUAVCPT", "file": "06_estaciones_control.sysml", "subsistema": "06 · Estaciones Control", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "ConsolaPortableCPT", "doc": "El Dispositivo de Telemando Portable permitira la teleoperacion cercana de forma independiente al Puesto de Mando, gobernando vehiculo y cargas utiles con apoyo de imagenes del UAV de Apoyo en pantalla (Anexo I §1.3, ROPE-02, ROPE-03).", "constraint": "cpt.operacionIndependientePMP and cpt.soportaControlDirectoYCargas and cpt.visualizaVideoUAVApoyo", "pliego": ["ROPE-02", "ROPE-03"], "satisfy": "ConsolaPortableCPT", "deps": [], "estado": "verificable", "sns": ["SN_AUT_01", "SN_CON_01", "SN_UXV_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ", "UC_MantenimientoPaz", "UC_SistemaNodriza"]}, {"id": "ReqConmutacionModoDeteccionCPT", "sysml_name": "ReqConmutacionModoDeteccionCPT", "file": "06_estaciones_control.sysml", "subsistema": "06 · Estaciones Control", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "ConsolaPortableCPT", "doc": "El cambio entre los modos de deteccion de obstaculos NORMAL y SIGILOSO podra realizarse desde la Consola Portable de Teleoperacion (CPT) y actuara en cualquiera de los Modos de Operacion del UGV (RGEN-09).", "constraint": "cpt.conmutacionNormalSigilosoActiva and cpt.conmutacionEnTodosLosModos", "pliego": ["RGEN-09"], "satisfy": "ConsolaPortableCPT", "deps": [], "estado": "verificable", "sns": ["SN_AUT_01", "SN_CON_01"], "moes": [], "ucs": ["UC_CicloMision", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TransporteLogistico", "UC_NRBQ", "UC_MantenimientoPaz"]}, {"id": "ReqMasaMaximaModulo", "sysml_name": "ReqMasaMaximaModulo", "file": "08_cargas_pago.sysml", "subsistema": "08 · Cargas de Pago", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "CargaPagoModular", "doc": "La masa de un modulo de carga de pago no superara 2000 kg, de modo que no exceda la capacidad de carga minima exigida a la plataforma (requisito derivado de RLT1-07).", "constraint": "modulo.masaModuloKg <= 2000.0", "pliego": ["RLT1-07"], "satisfy": "CargaPagoModular", "deps": [], "estado": "verificable", "sns": ["SN_MOD_01"], "moes": ["MOE_02"], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_TormentasInvernales"]}, {"id": "ReqInterfazNormalizadaCargaPago", "sysml_name": "ReqInterfazNormalizadaCargaPago", "file": "08_cargas_pago.sysml", "subsistema": "08 · Cargas de Pago", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "CargaPagoModular", "doc": "Cada modulo de carga de pago se integrara de forma intercambiable en los Puntos de Interfaz accesibles del UGV mediante interfaces normalizadas de naturaleza mecanica, electrica, logica o cualquiera de sus combinaciones (RGEN-28).", "constraint": "modulo.interfazNormalizadaRGEN28 and modulo.esIntercambiable", "pliego": ["RGEN-28"], "satisfy": "CargaPagoModular", "deps": [], "estado": "verificable", "sns": ["SN_MOD_01"], "moes": [], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_TormentasInvernales"]}, {"id": "ReqCompatibilidadPuntoInterfazSuperior", "sysml_name": "ReqCompatibilidadPuntoInterfazSuperior", "file": "08_cargas_pago.sysml", "subsistema": "08 · Cargas de Pago", "responsable": "Juan (@juanuniovi)", "nivel": "Fase 1-2 · Contractual", "subject": "CargaPagoModular", "doc": "Los modulos de carga de pago de la zona superior del vehiculo se acoplaran de forma alternativa en el Punto de Interfaz 2 (sensores/efectores, p. ej. CP-05 [OPCIONAL]) o en el Punto de Interfaz 3 (bahia de carga, p. ej. CP-07 y CP-08 [OPCIONALES]) (RLT1-13, Anexo I §3.2.2).", "constraint": "modulo.puntoInterfazAsignado == 2 or modulo.puntoInterfazAsignado == 3", "pliego": ["RLT1-13"], "satisfy": "CargaPagoModular", "deps": [], "estado": "verificable", "sns": ["SN_MOD_01"], "moes": [], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_TormentasInvernales"]}, {"id": "ReqMasaMaximaOrdenMision", "sysml_name": "ReqMasaMaximaOrdenMision", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "El peso total del UGV en orden de mision no debera superar, en ningun caso, los 9000 kg (RLT1-08).", "constraint": "ugv.masaOrdenMisionKg <= 9000.0", "pliego": ["RLT1-08"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_MOV_01"], "moes": ["MOE_03"], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"]}, {"id": "ReqCapacidadCargaMinimaPlataforma", "sysml_name": "ReqCapacidadCargaMinimaPlataforma", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "La capacidad de carga util del UGV sera de 2000 kg como minimo (RLT1-07).", "constraint": "ugv.capacidadCargaUtilKg >= 2000.0", "pliego": ["RLT1-07"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_MOD_01"], "moes": ["MOE_02"], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_TormentasInvernales"]}, {"id": "ReqCapacidadArrastreRemolque", "sysml_name": "ReqCapacidadArrastreRemolque", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "El UGV debera poder incorporar y arrastrar un remolque trasero con un peso de al menos 3000 kg mediante enganche STANAG 4101 (RGEN-10, RLT1-14).", "constraint": "ugv.capacidadArrastreRemolqueKg >= 3000.0", "pliego": ["RGEN-10", "RLT1-14"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_LOG_01", "SN_MOD_01"], "moes": ["MOE_12"], "ucs": ["UC_TransporteLogistico", "UC_CicloMision", "UC_TormentasInvernales", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz"]}, {"id": "ReqVelocidadRemolcadoPasivo", "sysml_name": "ReqVelocidadRemolcadoPasivo", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "El UGV debera poder ser remolcado por otros vehiculos de las unidades a una velocidad maxima de al menos 65 km/h (RGEN-16).", "constraint": "ugv.velocidadRemolcadoKmh >= 65.0", "pliego": ["RGEN-16"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_LOG_01"], "moes": ["MOE_13"], "ucs": ["UC_TransporteLogistico", "UC_CicloMision", "UC_TormentasInvernales"]}, {"id": "ReqCapacidadVadeo", "sysml_name": "ReqCapacidadVadeo", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "Capacidad de vadeo en profundidad sin preparacion de al menos 0.75 m tanto en agua dulce como salada (RLT1-10).", "constraint": "ugv.profundidadVadeoM >= 0.75", "pliego": ["RLT1-10"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_MOV_01"], "moes": ["MOE_09"], "ucs": ["UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_SAR_MEDEVAC"]}, {"id": "ReqAutonomiaTotalPlataforma", "sysml_name": "ReqAutonomiaTotalPlataforma", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "La autonomia total del UGV sera de al menos 8 horas de funcionamiento o 400 km (RGEN-14).", "constraint": "ugv.autonomiaTotalHoras >= 8.0 or ugv.autonomiaTotalKm >= 400.0", "pliego": ["RGEN-14"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_ENE_01"], "moes": ["MOE_10"], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz"]}, {"id": "ReqAutonomiaModoElectrico", "sysml_name": "ReqAutonomiaModoElectrico", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "La autonomia del UGV funcionando en modo puramente electrico sigiloso sera de al menos 2 horas o 100 km (RGEN-15).", "constraint": "ugv.autonomiaElectricaHoras >= 2.0 or ugv.autonomiaElectricaKm >= 100.0", "pliego": ["RGEN-15"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_ENE_01"], "moes": ["MOE_11"], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_TormentasInvernales", "UC_MantenimientoPaz"]}, {"id": "ReqConcepcionNativaNoTripulada", "sysml_name": "ReqConcepcionNativaNoTripulada", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "SistemaUGVPesadoDual", "doc": "Plataforma concebida desde el inicio como robot autonomo sin habitaculo de tripulacion, gobernada y supervisada remotamente desde el Puesto de Mando Portable (RGEN-01, RGEN-04).", "constraint": "soi.esNativoNoTripulado and soi.gobiernoRemotoPMP", "pliego": ["RGEN-01", "RGEN-04"], "satisfy": "SistemaUGVPesadoDual", "deps": [], "estado": "verificable", "sns": ["SN_OPS_01"], "moes": [], "ucs": ["UC_NRBQ", "UC_ISTAR", "UC_SAR_MEDEVAC", "UC_TormentasInvernales", "UC_TransporteLogistico", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_CicloMision"]}, {"id": "ReqResistenciaAmbiental", "sysml_name": "ReqResistenciaAmbiental", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "Resistencia del UGV y sus subsistemas frente a agentes ambientales extremos: temperatura (hasta -30 C en tormentas invernales), lluvia, humedad, corrosion y radiacion solar (RGEN-06, Anexo I §6).", "constraint": "ugv.resistenteAgentesAmbientales and ugv.tempMinOperacionC <= -30.0", "pliego": ["RGEN-06"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_PRO_01"], "moes": ["MOE_16"], "ucs": ["UC_TormentasInvernales", "UC_MantenimientoPaz", "UC_NRBQ"]}, {"id": "ReqEstibaTransporteEstrategico", "sysml_name": "ReqEstibaTransporteEstrategico", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "Puntos de amarre y estiba dimensionados para aerotransporte en ala fija segun STANAG 3400 y transporte terrestre segun UNE-EN 12195 (RGEN-24, RGEN-25).", "constraint": "ugv.estibaAereaSTANAG3400 and ugv.estibaTerrestreUNE12195", "pliego": ["RGEN-24", "RGEN-25"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_LOG_01"], "moes": [], "ucs": ["UC_TransporteLogistico", "UC_CicloMision", "UC_TormentasInvernales"]}, {"id": "ReqEstabilidadPuntosInterfaz", "sysml_name": "ReqEstabilidadPuntosInterfaz", "file": "09_sistema_ugv.sysml", "subsistema": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)", "nivel": "Fase 1-2 · Contractual", "subject": "PlataformaUGV", "doc": "Los puntos de interfaz mecanicos, electricos y logicos no comprometeran la estabilidad del UGV ni con carga de pago acoplada ni sin ella (RGEN-28, RGEN-29).", "constraint": "ugv.estabilidadPreservadaConYSinCarga", "pliego": ["RGEN-28", "RGEN-29"], "satisfy": "PlataformaUGV", "deps": [], "estado": "verificable", "sns": ["SN_MOD_01"], "moes": [], "ucs": ["UC_ISTAR", "UC_TransporteLogistico", "UC_SAR_MEDEVAC", "UC_SistemaNodriza", "UC_MantenimientoPaz", "UC_TormentasInvernales"]}], "subsistemas": [{"file": "01_barcaza.sysml", "label": "01 · Barcaza", "responsable": "José Escobedo (@josescobedov)"}, {"file": "02_tren_rodaje.sysml", "label": "02 · Tren Rodaje", "responsable": "José Escobedo (@josescobedov)"}, {"file": "03_planta_motriz.sysml", "label": "03 · Planta Motriz", "responsable": "César Bobes (@cesarbobes)"}, {"file": "04_1_control.sysml", "label": "04.1 · Control", "responsable": "Eloy Suárez (@EloySuarezCostales)"}, {"file": "04_2_navegacion.sysml", "label": "04.2 · Navegación", "responsable": "Eloy Suárez (@EloySuarezCostales)"}, {"file": "04_3_iluminacion.sysml", "label": "04.3 · Iluminación", "responsable": "Eloy Suárez (@EloySuarezCostales)"}, {"file": "05_comunicaciones.sysml", "label": "05 · Comunicaciones", "responsable": "Pelayo Pache (@PelayoPacheRodriguez)"}, {"file": "06_estaciones_control.sysml", "label": "06 · Estaciones Control", "responsable": "Juan (@juanuniovi)"}, {"file": "07_uav_cenital.sysml", "label": "07 · UAV Cenital", "responsable": "Pelayo Pache (@PelayoPacheRodriguez)"}, {"file": "08_cargas_pago.sysml", "label": "08 · Cargas de Pago", "responsable": "Juan (@juanuniovi)"}, {"file": "09_sistema_ugv.sysml", "label": "09 · Sistema UGV (SoI)", "responsable": "Compartido (equipo)"}]};
+
+    const ESTADO_LBL = {
+      verificable: 'Verificable + satisfy',
+      sr_verificable: 'Fase 3 SR + satisfy',
+      true_placeholder: 'Pendiente { true }',
+      sin_satisfy: 'Sin satisfy'
+    };
+
+    // KPIs
+    const nVerif = DATA.reqs.filter(r => r.estado === 'verificable' || r.estado === 'sr_verificable').length;
+    const nTrue = DATA.reqs.filter(r => r.estado === 'true_placeholder').length;
+    const nNoSat = DATA.reqs.filter(r => r.estado === 'sin_satisfy').length;
+    document.getElementById('kpiBar').innerHTML = `
+      <div class="kpi"><strong>${DATA.sns.length}</strong><span>Necesidades (SN)</span></div>
+      <div class="kpi"><strong>${DATA.ucs.length}</strong><span>Problemas (UC)</span></div>
+      <div class="kpi"><strong>${DATA.moes.length}</strong><span>MoEs</span></div>
+      <div class="kpi"><strong>${DATA.reqs.length}</strong><span>Requisitos</span></div>
+      <div class="kpi ok"><strong>${nVerif}</strong><span>Verificables</span></div>
+      <div class="kpi warn"><strong>${nTrue}</strong><span>{ true }</span></div>
+      <div class="kpi err"><strong>${nNoSat}</strong><span>Sin satisfy</span></div>
+    `;
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('pane-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'map') setTimeout(drawEdges, 30);
+      };
+    });
+
+    // ================= TAB 1: MAPA VISUAL =================
+    let col2Mode = 'uc'; // 'uc' | 'moe'
+    let selected = null; // { type: 'sn'|'prob'|'req'|'sub', id: string }
+
+    function getProbItems() {
+      return col2Mode === 'uc' ? DATA.ucs : DATA.moes;
+    }
+
+    function computeLinks() {
+      // Edges: sn->prob, prob->req, req->sub
+      const edges = [];
+      const seen = new Set();
+      const add = (a, b, kind) => {
+        const k = a + '>' + b;
+        if (!seen.has(k)) { seen.add(k); edges.push({ from: a, to: b, kind }); }
+      };
+      if (col2Mode === 'uc') {
+        DATA.sns.forEach(sn => sn.ucs.forEach(uc => add('sn:' + sn.id, 'prob:' + uc, 'sn-prob')));
+        DATA.reqs.forEach(r => {
+          r.ucs.forEach(uc => add('prob:' + uc, 'req:' + r.sysml_name, 'prob-req'));
+          add('req:' + r.sysml_name, 'sub:' + r.file, 'req-sub');
+        });
+      } else {
+        DATA.sns.forEach(sn => sn.moes.forEach(m => add('sn:' + sn.id, 'prob:' + m, 'sn-prob')));
+        DATA.reqs.forEach(r => {
+          r.moes.forEach(m => add('prob:' + m, 'req:' + r.sysml_name, 'prob-req'));
+          add('req:' + r.sysml_name, 'sub:' + r.file, 'req-sub');
+        });
+      }
+      return edges;
+    }
+
+    function relatedSet(sel) {
+      if (!sel) return null;
+      const key = sel.type + ':' + sel.id;
+      const rel = new Set([key]);
+      if (sel.type === 'sn') {
+        const sn = DATA.sns.find(x => x.id === sel.id);
+        (col2Mode === 'uc' ? sn.ucs : sn.moes).forEach(p => rel.add('prob:' + p));
+        DATA.reqs.filter(r => r.sns.includes(sel.id)).forEach(r => {
+          rel.add('req:' + r.sysml_name);
+          rel.add('sub:' + r.file);
+        });
+      } else if (sel.type === 'prob') {
+        DATA.sns.filter(sn => (col2Mode === 'uc' ? sn.ucs : sn.moes).includes(sel.id)).forEach(sn => rel.add('sn:' + sn.id));
+        DATA.reqs.filter(r => (col2Mode === 'uc' ? r.ucs : r.moes).includes(sel.id)).forEach(r => {
+          rel.add('req:' + r.sysml_name);
+          rel.add('sub:' + r.file);
+        });
+      } else if (sel.type === 'req') {
+        const r = DATA.reqs.find(x => x.sysml_name === sel.id);
+        r.sns.forEach(s => rel.add('sn:' + s));
+        (col2Mode === 'uc' ? r.ucs : r.moes).forEach(p => rel.add('prob:' + p));
+        rel.add('sub:' + r.file);
+      } else if (sel.type === 'sub') {
+        DATA.reqs.filter(r => r.file === sel.id).forEach(r => {
+          rel.add('req:' + r.sysml_name);
+          r.sns.forEach(s => rel.add('sn:' + s));
+          (col2Mode === 'uc' ? r.ucs : r.moes).forEach(p => rel.add('prob:' + p));
+        });
+      }
+      return rel;
+    }
+
+    function renderInspector() {
+      const box = document.getElementById('inspector');
+      if (!selected) {
+        box.innerHTML = `
+          <div><h3>Inspector de conexiones</h3><p style="color:var(--muted)">Haz clic en cualquier Necesidad, Problema/MoE, Requisito o Subsistema para resaltar sus enlaces directos y ver sus detalles técnicos.</p></div>
+          <div style="color:var(--muted); align-self:center;">Consejo: usa el botón <b>Columna 2</b> para alternar entre los <b>8 Problemas (UC)</b> y los <b>18 MoEs globales</b>.</div>
+        `;
+        return;
+      }
+      if (selected.type === 'sn') {
+        const sn = DATA.sns.find(x => x.id === selected.id);
+        const rqs = DATA.reqs.filter(r => r.sns.includes(sn.id));
+        box.innerHTML = `
+          <div>
+            <h3>${sn.id} · ${sn.titulo}</h3>
+            <p>${sn.doc}</p>
+            <div class="meta-tags">${sn.stakeholders.map(s => `<span class="tag">${s}</span>`).join('')} ${sn.pliego_keys.map(p => `<span class="tag sn">${p}</span>`).join('')}</div>
+          </div>
+          <div>
+            <div><strong>Conexiones:</strong> ${sn.ucs.length} Problemas (UC) · ${sn.moes.length} MoEs · ${rqs.length} Requisitos SysML</div>
+            <div class="meta-tags">${sn.ucs.map(u => `<span class="tag uc">${u}</span>`).join('')} ${sn.moes.map(m => `<span class="tag moe">${m}</span>`).join('')}</div>
+          </div>
+        `;
+      } else if (selected.type === 'prob') {
+        const item = getProbItems().find(x => x.id === selected.id);
+        const rqs = DATA.reqs.filter(r => (col2Mode === 'uc' ? r.ucs : r.moes).includes(item.id));
+        const sns = DATA.sns.filter(sn => (col2Mode === 'uc' ? sn.ucs : sn.moes).includes(item.id));
+        box.innerHTML = `
+          <div>
+            <h3>${item.id}${item.tipo ? ` (${item.tipo})` : ''}</h3>
+            <p>${item.doc}</p>
+          </div>
+          <div>
+            <div><strong>Conectado a:</strong> ${sns.length} Necesidades · ${rqs.length} Requisitos SysML</div>
+            <div class="meta-tags">${sns.map(s => `<span class="tag sn">${s.id}</span>`).join('')}</div>
+          </div>
+        `;
+      } else if (selected.type === 'req') {
+        const r = DATA.reqs.find(x => x.sysml_name === selected.id);
+        box.innerHTML = `
+          <div>
+            <h3>${r.id} <span class="badge-st ${r.estado}" style="margin-left:6px;">${ESTADO_LBL[r.estado]}</span></h3>
+            <p>${r.doc}</p>
+            <div style="margin-top:6px;"><b>Restricción:</b> <code>${r.constraint || '—'}</code></div>
+          </div>
+          <div>
+            <div><b>Archivo:</b> <code>Modelos/${r.file}</code> · <b>Responsable:</b> ${r.responsable}</div>
+            <div style="margin-top:4px;"><b>Satisfy:</b> <code>${r.satisfy || 'SIN SATISFY'}</code></div>
+            ${r.deps.length ? `<div style="margin-top:4px;"><b>Dependency:</b> <code>${r.deps.join(' · ')}</code></div>` : ''}
+            <div class="meta-tags">
+              ${r.pliego.map(p => `<span class="tag">${p}</span>`).join('')}
+              ${r.sns.map(s => `<span class="tag sn">${s}</span>`).join('')}
+              ${r.moes.map(m => `<span class="tag moe">${m}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      } else if (selected.type === 'sub') {
+        const s = DATA.subsistemas.find(x => x.file === selected.id);
+        const rqs = DATA.reqs.filter(r => r.file === s.file);
+        const ok = rqs.filter(r => r.estado === 'verificable' || r.estado === 'sr_verificable').length;
+        const tr = rqs.filter(r => r.estado === 'true_placeholder').length;
+        const ns = rqs.filter(r => r.estado === 'sin_satisfy').length;
+        box.innerHTML = `
+          <div>
+            <h3>${s.label} · <code>Modelos/${s.file}</code></h3>
+            <p><b>Responsable oficial:</b> ${s.responsable}</p>
+          </div>
+          <div>
+            <div><b>Requisitos:</b> ${rqs.length} total · <span style="color:var(--green)">${ok} verificables</span> · <span style="color:var(--amber)">${tr} { true }</span> · <span style="color:var(--rose)">${ns} sin satisfy</span></div>
+          </div>
+        `;
+      }
+    }
+
+    function renderMap() {
+      const rel = relatedSet(selected);
+      const clsFor = (type, id) => {
+        if (!rel) return '';
+        if (selected.type === type && selected.id === id) return ' selected';
+        return rel.has(type + ':' + id) ? ' related' : ' dim';
+      };
+
+      // Col 1: SN
+      document.getElementById('col-sn').innerHTML = `<div class="col-hdr"><span>1. Necesidades (SN)</span><span>${DATA.sns.length}</span></div>` +
+        DATA.sns.map(sn => {
+          const cnt = DATA.reqs.filter(r => r.sns.includes(sn.id)).length;
+          return `<div class="node${clsFor('sn', sn.id)}" data-key="sn:${sn.id}" onclick="pick('sn','${sn.id}')">
+            <div class="node-id"><span>${sn.id}</span><span class="pill-mini">${cnt} req</span></div>
+            <div class="node-sub">${sn.titulo}</div>
+          </div>`;
+        }).join('');
+
+      // Col 2: UC or MOE
+      const probs = getProbItems();
+      document.getElementById('col-prob').innerHTML = `<div class="col-hdr"><span>2. ${col2Mode === 'uc' ? 'Problemas / Casos de Uso' : 'MoEs Globales'}</span><span>${probs.length}</span></div>` +
+        probs.map(p => `<div class="node${clsFor('prob', p.id)}" data-key="prob:${p.id}" onclick="pick('prob','${p.id}')">
+          <div class="node-id"><span>${p.id}</span>${p.tipo ? `<span class="pill-mini">${p.tipo}</span>` : ''}</div>
+          <div class="node-sub">${p.doc.slice(0, 74)}${p.doc.length > 74 ? '…' : ''}</div>
+        </div>`).join('');
+
+      // Col 3: Requirements
+      const dotCls = { verificable: 'ok', sr_verificable: 'sr', true_placeholder: 'tr', sin_satisfy: 'no' };
+      document.getElementById('col-req').innerHTML = `<div class="col-hdr"><span>3. Requisitos SysML</span><span>${DATA.reqs.length}</span></div>` +
+        DATA.reqs.map(r => `<div class="node req${clsFor('req', r.sysml_name)}" data-key="req:${r.sysml_name}" onclick="pick('req','${r.sysml_name}')">
+          <div class="node-id">
+            <span><span class="dot ${dotCls[r.estado]}" style="margin-right:6px;"></span>${r.id}</span>
+            <span class="pill-mini">${r.pliego.slice(0, 2).join(', ') || r.file.slice(0, 2)}</span>
+          </div>
+        </div>`).join('');
+
+      // Col 4: Subsistemas
+      document.getElementById('col-sub').innerHTML = `<div class="col-hdr"><span>4. Subsistemas</span><span>${DATA.subsistemas.length}</span></div>` +
+        DATA.subsistemas.map(s => {
+          const rqs = DATA.reqs.filter(r => r.file === s.file);
+          const hasGap = rqs.length === 0 || rqs.some(r => r.estado === 'sin_satisfy');
+          const allOk = rqs.length > 0 && rqs.every(r => r.estado === 'verificable' || r.estado === 'sr_verificable');
+          const pill = rqs.length === 0 ? '<span class="pill-mini err">0 reqs</span>' :
+            (allOk ? `<span class="pill-mini ok">${rqs.length} OK</span>` : `<span class="pill-mini warn">${rqs.length} req</span>`);
+          return `<div class="node${hasGap ? ' gap' : ''}${clsFor('sub', s.file)}" data-key="sub:${s.file}" onclick="pick('sub','${s.file}')">
+            <div class="node-id"><span>${s.label}</span>${pill}</div>
+            <div class="node-sub">${s.responsable}</div>
+          </div>`;
+        }).join('');
+
+      renderInspector();
+      requestAnimationFrame(drawEdges);
+    }
+
+    function drawEdges() {
+      const shell = document.getElementById('graphShell');
+      const svg = document.getElementById('graphSvg');
+      const rect = shell.getBoundingClientRect();
+      const w = shell.scrollWidth;
+      const h = shell.scrollHeight;
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', h);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+      const pos = {};
+      shell.querySelectorAll('.node[data-key]').forEach(el => {
+        const r = el.getBoundingClientRect();
+        pos[el.dataset.key] = {
+          lx: r.left - rect.left + shell.scrollLeft,
+          rx: r.right - rect.left + shell.scrollLeft,
+          cy: r.top - rect.top + shell.scrollTop + r.height / 2
+        };
+      });
+
+      const rel = relatedSet(selected);
+      const edges = computeLinks();
+      const paths = [];
+      for (const e of edges) {
+        const a = pos[e.from], b = pos[e.to];
+        if (!a || !b) continue;
+        const active = rel && rel.has(e.from) && rel.has(e.to);
+        if (rel && !active) continue; // solo dibuja las líneas activas cuando hay selección para claridad máxima
+        const dx = (b.lx - a.rx) * 0.45;
+        const d = `M ${a.rx} ${a.cy} C ${a.rx + dx} ${a.cy}, ${b.lx - dx} ${b.cy}, ${b.lx} ${b.cy}`;
+        const stroke = active
+          ? (e.kind === 'sn-prob' ? '#38bdf8' : e.kind === 'prob-req' ? '#a78bfa' : '#34d399')
+          : 'rgba(148,163,184,0.13)';
+        const sw = active ? 2.1 : 1;
+        paths.push(`<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${sw}"/>`);
+      }
+      svg.innerHTML = paths.join('');
+    }
+
+    window.pick = (type, id) => {
+      if (selected && selected.type === type && selected.id === id) selected = null;
+      else selected = { type, id };
+      renderMap();
+    };
+    document.getElementById('clearSel').onclick = () => { selected = null; renderMap(); };
+    document.getElementById('toggleCol2').onclick = () => {
+      col2Mode = col2Mode === 'uc' ? 'moe' : 'uc';
+      if (selected && selected.type === 'prob') selected = null;
+      document.getElementById('toggleCol2').textContent =
+        col2Mode === 'uc' ? 'Columna 2: Problemas / Casos de Uso (8 UC)' : 'Columna 2: MoEs Globales (18 MOE)';
+      renderMap();
+    };
+    window.addEventListener('resize', drawEdges);
+
+    // ================= TAB 2: TABLA MAESTRA =================
+    const fSn = document.getElementById('fSn');
+    DATA.sns.forEach(s => fSn.innerHTML += `<option value="${s.id}">${s.id} — ${s.titulo}</option>`);
+    const fSub = document.getElementById('fSub');
+    DATA.subsistemas.forEach(s => fSub.innerHTML += `<option value="${s.file}">${s.label}</option>`);
+    const fOwner = document.getElementById('fOwner');
+    [...new Set(DATA.subsistemas.map(s => s.responsable))].forEach(o => fOwner.innerHTML += `<option value="${o}">${o}</option>`);
+
+    function filteredReqs() {
+      const q = document.getElementById('qSearch').value.trim().toLowerCase();
+      const sn = fSn.value, sub = fSub.value, ow = fOwner.value, st = document.getElementById('fState').value;
+      return DATA.reqs.filter(r => {
+        if (sn && !r.sns.includes(sn)) return false;
+        if (sub && r.file !== sub) return false;
+        if (ow && r.responsable !== ow) return false;
+        if (st && r.estado !== st) return false;
+        if (q) {
+          const hay = [r.id, r.sysml_name, r.doc, r.constraint, r.satisfy, r.file, r.responsable, ...r.pliego, ...r.sns, ...r.ucs, ...r.moes].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const rows = filteredReqs();
+      document.getElementById('rowCount').textContent = `Mostrando ${rows.length} de ${DATA.reqs.length} requisitos`;
+      document.getElementById('tableBody').innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong><br><span style="font-size:11px;color:var(--muted)">${r.nivel}</span></td>
+          <td>${r.pliego.map(p => `<span class="tag">${p}</span>`).join(' ') || '—'}</td>
+          <td>${r.sns.map(s => `<span class="tag sn">${s}</span>`).join(' ')}</td>
+          <td>${r.ucs.slice(0, 4).map(u => `<span class="tag uc">${u}</span>`).join(' ')}${r.ucs.length > 4 ? ` <span class="pill-mini">+${r.ucs.length-4}</span>` : ''}<br>${r.moes.map(m => `<span class="tag moe">${m}</span>`).join(' ')}</td>
+          <td><strong>${r.subsistema}</strong><br><span style="font-size:11px;color:var(--muted)">${r.responsable}</span></td>
+          <td><span class="badge-st ${r.estado}">${ESTADO_LBL[r.estado]}</span><br><code style="margin-top:4px;display:inline-block;">${r.satisfy || 'SIN SATISFY'}</code></td>
+          <td><code>${r.constraint || '—'}</code><div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">${r.doc}</div>${r.deps.length ? `<div style="font-size:11px;color:#c4b5fd;margin-top:3px;">dep → ${r.deps.join(' · ')}</div>` : ''}</td>
+        </tr>
+      `).join('');
+    }
+    ['qSearch', 'fSn', 'fSub', 'fOwner', 'fState'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTable);
+      document.getElementById(id).addEventListener('change', renderTable);
+    });
+
+    // Export CSV
+    document.getElementById('exportCsvBtn').onclick = () => {
+      const rows = filteredReqs();
+      const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const header = ["ID Requisito","Nombre SysML","Nivel","Archivo","Subsistema","Responsable","Códigos Pliego","Necesidades (SN)","Problemas (UC)","MoEs","Estado","Restricción","Satisfy","Dependencias","Descripción"];
+      const lines = [header.map(esc).join(',')];
+      rows.forEach(r => lines.push([
+        r.id, r.sysml_name, r.nivel, 'Modelos/' + r.file, r.subsistema, r.responsable,
+        r.pliego.join(', '), r.sns.join(', '), r.ucs.join(', '), r.moes.join(', '),
+        ESTADO_LBL[r.estado], r.constraint, r.satisfy || 'SIN SATISFY', r.deps.join('; '), r.doc
+      ].map(esc).join(',')));
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'matriz_trazabilidad_ugv.csv';
+      a.click();
+    };
+
+    // ================= TAB 3: MATRIZ Y BRECHAS =================
+    function renderMatrix() {
+      const subsNoReqs = DATA.subsistemas.filter(s => DATA.reqs.filter(r => r.file === s.file).length === 0);
+      const reqsNoSat = DATA.reqs.filter(r => r.estado === 'sin_satisfy');
+      const trueBySub = {};
+      DATA.reqs.filter(r => r.estado === 'true_placeholder').forEach(r => {
+        trueBySub[r.subsistema] = (trueBySub[r.subsistema] || 0) + 1;
+      });
+      const okSubs = DATA.subsistemas.filter(s => {
+        const rs = DATA.reqs.filter(r => r.file === s.file);
+        return rs.length > 0 && rs.every(r => r.estado === 'verificable' || r.estado === 'sr_verificable');
+      });
+
+      document.getElementById('gapsGrid').innerHTML = `
+        <div class="gap-card err">
+          <strong style="color:var(--rose)">Brechas críticas (0 reqs o sin satisfy)</strong>
+          <ul>
+            ${subsNoReqs.map(s => `<li><code>${s.file}</code> (${s.responsable}): <b>0 requisitos</b> (cubre <code>SN_UXV_01</code>)</li>`).join('')}
+            ${reqsNoSat.map(r => `<li><code>${r.id}</code> en <code>${r.file}</code>: <b>sin cláusula satisfy</b></li>`).join('')}
+          </ul>
+        </div>
+        <div class="gap-card warn">
+          <strong style="color:var(--amber)">Requisitos pendientes con <code>{ true }</code> (${nTrue})</strong>
+          <ul>
+            ${Object.entries(trueBySub).map(([k, v]) => `<li><b>${k}:</b> ${v} requisito(s)</li>`).join('')}
+          </ul>
+        </div>
+        <div class="gap-card ok">
+          <strong style="color:var(--green)">Paquetes 100 % verificables y con satisfy único</strong>
+          <ul>
+            ${okSubs.map(s => `<li><b>${s.label}</b> (${s.responsable}) — ${DATA.reqs.filter(r => r.file === s.file).length} requisitos OK</li>`).join('')}
+          </ul>
+        </div>
+      `;
+
+      const tbl = document.getElementById('matrixTable');
+      let html = `<thead><tr><th>Necesidad (SN)</th>${DATA.subsistemas.map(s => `<th style="text-align:center;">${s.label.split(' · ')[0]}<br><span style="font-weight:400;font-size:10px;">${s.label.split(' · ')[1]}</span></th>`).join('')}<th style="text-align:center;">Total</th></tr></thead><tbody>`;
+      DATA.sns.forEach(sn => {
+        let rowTot = 0;
+        html += `<tr><td><strong>${sn.id}</strong><br><span style="font-size:11px;color:var(--muted)">${sn.titulo}</span></td>`;
+        DATA.subsistemas.forEach(s => {
+          const c = DATA.reqs.filter(r => r.file === s.file && r.sns.includes(sn.id)).length;
+          rowTot += c;
+          html += `<td class="matrix-cell ${c ? 'hit' : 'zero'}" ${c ? `onclick="jumpFilter('${sn.id}','${s.file}')"` : ''}>${c || '·'}</td>`;
+        });
+        html += `<td class="matrix-cell"><strong>${rowTot}</strong></td></tr>`;
+      });
+      html += `</tbody>`;
+      tbl.innerHTML = html;
+    }
+
+    window.jumpFilter = (snId, subFile) => {
+      fSn.value = snId;
+      fSub.value = subFile;
+      fOwner.value = '';
+      fState.value = '';
+      document.getElementById('qSearch').value = '';
+      renderTable();
+      document.querySelector('.tab[data-tab="table"]').click();
+    };
+
+    renderMap();
+    renderTable();
+    renderMatrix();
+  </script>
+</body>
+</html>
