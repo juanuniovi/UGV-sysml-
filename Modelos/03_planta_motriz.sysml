@@ -82,6 +82,17 @@ package SubsistemaPlantaMotriz {
         port datosGestion : DataBusPort;
     }
 
+    // --- Flujo Funcional de Fase 2 (alineado con Problema::Func_GenerarYGestionarEnergia) ---
+
+    action def GenerarYGestionarEnergia {
+        doc /* Flujo funcional de la planta motriz gobernado por el PMS: generar, almacenar, regenerar, distribuir y exportar energia en modo hibrido o puramente electrico (RGEN-11, RGEN-12, RGEN-13, RGEN-18, RGEN-19) */
+        action operarModoHibridoNormal;        // Motor-generador y baterias aportan al bus de alta tension (RGEN-11)
+        action operarModoPuramenteElectrico;   // Motor de combustion apagado, solo baterias (RGEN-13)
+        action regenerarEnergiaFrenada;        // Energia de frenada devuelta a las baterias (RGEN-12)
+        action exportarEnergia;                // Potencia hacia consumidores externos (RGEN-19, OPCIONAL)
+        action recargarDesdeRedExterna;        // Recarga de baterias en punto de recarga (RGEN-18, OPCIONAL)
+    }
+
     // =========================================================================
     // 3. Bloque principal de la planta motriz hibrida
     // =========================================================================
@@ -145,6 +156,9 @@ package SubsistemaPlantaMotriz {
         binding b_entrada_recarga_externa bind powerInputRecargaExterna = distribucionPotencia.entradaRecargaExterna;
         binding b_boca_repostaje bind fuelRefillInlet = depositoCombustible.bocaRepostaje;
         binding b_bus_control bind controlBus = gestionEnergiaPMS.busExterno;
+
+        // Asignacion funcional de Fase 2
+        perform action gestionarEnergia : GenerarYGestionarEnergia;
 
         // Relaciones de satisfaccion unica de requisitos
         satisfy requirement : ReqPotenciaMinimaPlataforma;

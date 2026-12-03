@@ -38,7 +38,7 @@ Cada bloque es un commit pequeño con mensaje de una línea. Tras cada uno, `spe
 
 ## 7. Flujo funcional del PMS
 
-- [ ] 7.1 `action def GenerarYGestionarEnergia` con sus cinco acciones y `perform action gestionarEnergia` en `PlantaMotrizHibrida`.
+- [x] 7.1 `action def GenerarYGestionarEnergia` con sus cinco acciones y `perform action gestionarEnergia` en `PlantaMotrizHibrida`.
 
 ## 8. Documentación y verificación final
 
