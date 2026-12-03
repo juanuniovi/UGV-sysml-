@@ -28,7 +28,7 @@ Cada bloque es un commit pequeño con mensaje de una línea. Tras cada uno, `spe
 
 ## 5. Boca de repostaje
 
-- [ ] 5.1 Puerto `bocaRepostaje : ~PuertoCombustible` en `DepositoCombustible`, puerto de contorno `fuelRefillInlet` y `binding b_boca_repostaje`.
+- [x] 5.1 Puerto `bocaRepostaje : ~PuertoCombustible` en `DepositoCombustible`, puerto de contorno `fuelRefillInlet` y `binding b_boca_repostaje`.
 
 ## 6. MoEs y requisitos derivados
 

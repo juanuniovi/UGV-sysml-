@@ -19,6 +19,7 @@ package SubsistemaPlantaMotriz {
     // =========================================================================
     part def DepositoCombustible {
         doc /* Deposito de combustible que alimenta al motor de combustion con biocombustible 100 % (RGEN-11) */
+        port bocaRepostaje : ~PuertoCombustible;      // Entrada de combustible desde el exterior (repostaje)
         port salidaCombustible : PuertoCombustible;
         port datosGestion : DataBusPort;         // Nivel de combustible hacia el PMS
     }
@@ -109,6 +110,7 @@ package SubsistemaPlantaMotriz {
         port powerOutputPayload : ElectricalPowerPort;
         port powerOutputAuxiliar : ElectricalPowerPort; // Cabestrante de autorrecuperacion (RGEN-23, RGEN-26; Issue #31)
         port powerInputRecargaExterna : ElectricalPowerPort; // Toma de recarga enchufable (RGEN-18, OPCIONAL)
+        port fuelRefillInlet : ~PuertoCombustible;          // Boca de repostaje de biocombustible (RGEN-11)
         port controlBus : DataBusPort;
 
         // Cadena de generacion termica (combustible -> eje -> electricidad)
@@ -136,6 +138,7 @@ package SubsistemaPlantaMotriz {
         binding b_salida_carga bind powerOutputPayload = moduloExportacionPotencia.salidaPotencia;
         binding b_salida_auxiliar bind powerOutputAuxiliar = distribucionPotencia.salidaAuxiliar;
         binding b_entrada_recarga_externa bind powerInputRecargaExterna = distribucionPotencia.entradaRecargaExterna;
+        binding b_boca_repostaje bind fuelRefillInlet = depositoCombustible.bocaRepostaje;
         binding b_bus_control bind controlBus = gestionEnergiaPMS.busExterno;
 
         // Relaciones de satisfaccion unica de requisitos
