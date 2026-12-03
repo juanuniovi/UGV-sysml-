@@ -19,7 +19,7 @@ Cada bloque es un commit pequeño con mensaje de una línea. Tras cada uno, `spe
 
 ## 3. `RGEN-12`
 
-- [ ] 3.1 Atributos `recargaPorMotorCombustion` y `recargaPorFrenadaRegenerativa : Boolean`, `ReqRecargaBaterias` y su `satisfy`.
+- [x] 3.1 Atributos `recargaPorMotorCombustion` y `recargaPorFrenadaRegenerativa : Boolean`, `ReqRecargaBaterias` y su `satisfy`.
 
 ## 4. `RGEN-18`
 

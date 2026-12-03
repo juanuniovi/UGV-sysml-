@@ -87,6 +87,8 @@ package SubsistemaPlantaMotriz {
         attribute potenciaNominalKW : Potencia;
         attribute capacidadBateriaKWh : Real;
         attribute potenciaExportacionKW : Potencia;   // Capacidad de exportacion a consumidores externos (RGEN-19)
+        attribute recargaPorMotorCombustion : Boolean;     // Recarga de baterias por el grupo motor-generador (RGEN-12)
+        attribute recargaPorFrenadaRegenerativa : Boolean; // Recarga de baterias con la energia regenerada en las frenadas (RGEN-12)
 
         // Componentes funcionales
         part depositoCombustible : DepositoCombustible;
@@ -135,6 +137,7 @@ package SubsistemaPlantaMotriz {
         // Relaciones de satisfaccion unica de requisitos
         satisfy requirement : ReqPotenciaMinimaPlataforma;
         satisfy requirement : ReqExportacionEnergia;
+        satisfy requirement : ReqRecargaBaterias;
     }
 
     requirement def ReqPotenciaMinimaPlataforma {
@@ -147,5 +150,11 @@ package SubsistemaPlantaMotriz {
         subject planta : PlantaMotrizHibrida;
         doc /* [OPCIONAL] El sistema de propulsion del vehiculo debera poder exportar energia a otros sistemas externos a la plataforma, con una capacidad de generacion de energia de 120 kW, como minimo (RGEN-19). */
         require constraint { planta.potenciaExportacionKW >= 120.0 }
+    }
+
+    requirement def ReqRecargaBaterias {
+        subject planta : PlantaMotrizHibrida;
+        doc /* Las baterias montadas en el UGV deberan ser recargables por medio del motor de combustion interna y a traves de la energia regenerada en las frenadas (RGEN-12). */
+        require constraint { planta.recargaPorMotorCombustion and planta.recargaPorFrenadaRegenerativa }
     }
 }
