@@ -44,13 +44,14 @@ package SubsistemaPlantaMotriz {
     }
 
     part def UnidadDistribucionPotencia {
-        doc /* Bus de alta tension que reune la potencia del generador y de las baterias y la reparte hacia traccion, baja tension, exportacion y la salida auxiliar del cabestrante de autorrecuperacion (RLT1-09, RGEN-23/26). La energia regenerada en las frenadas vuelve desde el tren de rodaje por la salida de traccion hacia las baterias. */
+        doc /* Bus de alta tension que reune la potencia del generador y de las baterias y la reparte hacia traccion, baja tension, exportacion y la salida auxiliar del cabestrante de autorrecuperacion (RLT1-09, RGEN-23/26). Admite ademas la recarga de las baterias desde puntos de recarga externos (RGEN-18, OPCIONAL). La energia regenerada en las frenadas vuelve desde el tren de rodaje por la salida de traccion hacia las baterias. */
         port entradaGenerador : ElectricalPowerPort;
         port puertoBaterias : ElectricalPowerPort;
         port salidaTraccion : ElectricalPowerPort;
         port salidaBajaTension : ElectricalPowerPort;
         port salidaExportacion : ElectricalPowerPort;
         port salidaAuxiliar : ElectricalPowerPort;    // Cabestrante de autorrecuperacion de la barcaza (RGEN-23, RGEN-26)
+        port entradaRecargaExterna : ElectricalPowerPort; // Recarga enchufable desde puntos de recarga externos (RGEN-18, OPCIONAL)
         port datosGestion : DataBusPort;
     }
 
@@ -89,6 +90,7 @@ package SubsistemaPlantaMotriz {
         attribute potenciaExportacionKW : Potencia;   // Capacidad de exportacion a consumidores externos (RGEN-19)
         attribute recargaPorMotorCombustion : Boolean;     // Recarga de baterias por el grupo motor-generador (RGEN-12)
         attribute recargaPorFrenadaRegenerativa : Boolean; // Recarga de baterias con la energia regenerada en las frenadas (RGEN-12)
+        attribute recargaEnchufable : Boolean;             // Recarga desde puntos de recarga externos (RGEN-18, OPCIONAL)
 
         // Componentes funcionales
         part depositoCombustible : DepositoCombustible;
@@ -106,6 +108,7 @@ package SubsistemaPlantaMotriz {
         port powerOutputAvionics : ElectricalPowerPort;
         port powerOutputPayload : ElectricalPowerPort;
         port powerOutputAuxiliar : ElectricalPowerPort; // Cabestrante de autorrecuperacion (RGEN-23, RGEN-26; Issue #31)
+        port powerInputRecargaExterna : ElectricalPowerPort; // Toma de recarga enchufable (RGEN-18, OPCIONAL)
         port controlBus : DataBusPort;
 
         // Cadena de generacion termica (combustible -> eje -> electricidad)
@@ -132,12 +135,14 @@ package SubsistemaPlantaMotriz {
         binding b_salida_avionica bind powerOutputAvionics = convertidorBajaTension.salidaBajaTension;
         binding b_salida_carga bind powerOutputPayload = moduloExportacionPotencia.salidaPotencia;
         binding b_salida_auxiliar bind powerOutputAuxiliar = distribucionPotencia.salidaAuxiliar;
+        binding b_entrada_recarga_externa bind powerInputRecargaExterna = distribucionPotencia.entradaRecargaExterna;
         binding b_bus_control bind controlBus = gestionEnergiaPMS.busExterno;
 
         // Relaciones de satisfaccion unica de requisitos
         satisfy requirement : ReqPotenciaMinimaPlataforma;
         satisfy requirement : ReqExportacionEnergia;
         satisfy requirement : ReqRecargaBaterias;
+        satisfy requirement : ReqMovilidadHibridaEnchufable;
     }
 
     requirement def ReqPotenciaMinimaPlataforma {
@@ -156,5 +161,11 @@ package SubsistemaPlantaMotriz {
         subject planta : PlantaMotrizHibrida;
         doc /* Las baterias montadas en el UGV deberan ser recargables por medio del motor de combustion interna y a traves de la energia regenerada en las frenadas (RGEN-12). */
         require constraint { planta.recargaPorMotorCombustion and planta.recargaPorFrenadaRegenerativa }
+    }
+
+    requirement def ReqMovilidadHibridaEnchufable {
+        subject planta : PlantaMotrizHibrida;
+        doc /* [OPCIONAL] El sistema de propulsion hibrido permitira una movilidad hibrida enchufable, esto es, la recarga de las baterias tanto por medio del motor de combustion y la regeneracion de energia en las frenadas como enchufandolo en puntos de recarga (RGEN-18). */
+        require constraint { planta.recargaPorMotorCombustion and planta.recargaPorFrenadaRegenerativa and planta.recargaEnchufable }
     }
 }

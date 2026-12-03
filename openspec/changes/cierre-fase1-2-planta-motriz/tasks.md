@@ -23,8 +23,8 @@ Cada bloque es un commit pequeño con mensaje de una línea. Tras cada uno, `spe
 
 ## 4. `RGEN-18`
 
-- [ ] 4.1 Puerto `entradaRecargaExterna` en `UnidadDistribucionPotencia`, puerto de contorno `powerInputRecargaExterna` y `binding b_entrada_recarga_externa`.
-- [ ] 4.2 Atributo `recargaEnchufable : Boolean`, `ReqMovilidadHibridaEnchufable` (`[OPCIONAL]`) y su `satisfy`.
+- [x] 4.1 Puerto `entradaRecargaExterna` en `UnidadDistribucionPotencia`, puerto de contorno `powerInputRecargaExterna` y `binding b_entrada_recarga_externa`.
+- [x] 4.2 Atributo `recargaEnchufable : Boolean`, `ReqMovilidadHibridaEnchufable` (`[OPCIONAL]`) y su `satisfy`.
 
 ## 5. Boca de repostaje
 
