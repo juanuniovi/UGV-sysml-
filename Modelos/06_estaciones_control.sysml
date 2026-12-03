@@ -3,97 +3,33 @@ package SubsistemaEstacionesControl {
     private import ScalarValues::*;
     private import TiposBase::*;
 
-    // --- Parte Comun a Todas las Estaciones de Control (RGEN-09) ---
-    part def SelectorModoDeteccion {
-        doc /* Selector fisico/logico de conmutacion entre modo de deteccion NORMAL y SIGILOSO en todos los modos de operacion (RGEN-09) */
-        attribute conmutacionNormalSigilosoActiva : Boolean;
-        attribute operaEnTodosLosModos : Boolean;
-        attribute tiempoConmutacionMs : Tiempo;
-        port outComandoModoDeteccion : DataBusPort;
-    }
-
-    // --- Partes Internas de la Consola Portable de Teleoperacion CPT (3 bloques) ---
-    part def MandosYPantallaCPT {
-        doc /* Panel tactico integrado de la tablet CPT: joysticks/botones de conduccion y cargas utiles, y pantalla de video directo/UAV (Anexo I §1.3, ROPE-02, ROPE-03) */
-        attribute controlDireccionAceleracionFrenado : Boolean;
-        attribute controlFuncionesYCargasUtiles : Boolean;
-        attribute soportaVideoUAVApoyo : Boolean;
-        attribute potenciaConsumoWatts : Potencia;
-        attribute masaKg : Masa;
-        port outComandos : DataBusPort;
-        port inVideo : DataBusPort;
-    }
-
-    part def RadioEnlaceLOSCPT {
-        doc /* Transceptor de radiofrecuencia tactico LOS para teleoperacion cercana y ordenes de modo sigiloso (Anexo I §1.3, ROPE-03, RGEN-09) */
-        attribute alcanceEnlaceLOSMetros : Longitud;
-        attribute latenciaTeleoperacionMs : Tiempo;
-        attribute potenciaConsumoWatts : Potencia;
-        attribute masaKg : Masa;
-        port inComandos : DataBusPort;
-        port inModoDeteccion : DataBusPort;
-        port outVideo : DataBusPort;
-        port rfPort : RFPort;
-    }
-
-    // --- Partes Internas del Puesto de Mando Portable PMP ---
-    part def EstacionTrabajoRugerizada {
-        doc /* Estacion de trabajo rugerizada y transportable en maletas/baules para alojamiento del software C2 y gestion de interfaces (Anexo I §1.3, RPdO-01, RPdO-05) */
+    // --- Bloques Internos del Puesto de Mando Portable PMP (minimo literal Anexo I §1.3) ---
+    part def PuestoOperacionPMP {
+        doc /* Puesto de operacion rugerizado para UGV y UxV asociados: planificacion offline, 3 interfaces independientes (conduccion, mision y carga util), seleccion de video 360/UAV y conmutacion NORMAL/SIGILOSO (Anexo I §1.3, ROPE-01..03, RPdO-01/05/06/07, RGEN-09) */
         attribute masaKg : Masa;
         attribute potenciaConsumoWatts : Potencia;
-        attribute transportableEnBaulRugerizado : Boolean;
-        attribute embarcableEnVehiculoShelter : Boolean;
-        attribute gradoProteccionIP : String;
+        attribute numInterfacesIndependientes : Integer = 3;
         port powerInput : ElectricalPowerPort;
         port dataBus : DataBusPort;
     }
 
-    part def InterfazGraficaLinux {
-        doc /* Estacion de software C2 para planificacion de mision en modo Fuera de Linea, teleoperacion y supervision autonoma con 3 interfaces independientes: conduccion, mision y carga util (ROPE-01, ROPE-02, RPdO-01, RPdO-06) */
-        attribute numInterfacesIndependientes : Integer;
-        attribute conduccionYMisionUnOperador : Boolean;
-        attribute soportaPlanificacionFueraDeLinea : Boolean;
-        attribute soportaControlTeleoperado : Boolean;
-        attribute soportaSupervisionAutonoma : Boolean;
-        port hostBus : DataBusPort;
-        port outMandoC2 : DataBusPort;
-    }
-
-    part def PantallaTactilMision {
-        doc /* Monitores tactiles de consciencia situacional 360 grados diurno/nocturno/termico con seleccion de video del UGV y del UAV de Apoyo (ROPE-03, RPdO-03, RPdO-07) */
-        attribute soportaVideoUAVApoyo : Boolean;
-        attribute seleccionFlexibleImagenes : Boolean;
-        attribute potenciaConsumoWatts : Potencia;
+    part def EnlaceRadioBLOSPMP {
+        doc /* Subsistema auxiliar de comunicaciones tacticas BLOS para mando C2, conmutacion NORMAL/SIGILOSO y retorno de video 360/UAV (Anexo I §1.3, RCOM-02, RGEN-09) */
         attribute masaKg : Masa;
-        port powerInput : ElectricalPowerPort;
-        port inVideo360 : DataBusPort;
-    }
-
-    part def TerminalRadioBLOSPMP {
-        doc /* Terminal radio tactico BLOS para mando C2, teleoperacion remota, video 360/UAV y ordenes de deteccion NORMAL/SIGILOSO (Anexo I §1.3, ROPE-03, RGEN-09, RCOM-02) */
+        attribute potenciaConsumoWatts : Potencia;
         attribute alcanceEnlaceBLOSKm : Longitud;
         attribute latenciaTeleoperacionMs : Tiempo;
-        attribute potenciaConsumoWatts : Potencia;
-        attribute masaKg : Masa;
         port powerInput : ElectricalPowerPort;
-        port inMandoC2 : DataBusPort;
-        port inModoDeteccion : DataBusPort;
-        port outVideo360 : DataBusPort;
+        port dataBus : DataBusPort;
         port rfPort : RFPort;
     }
 
-    part def PergolaYAuxiliaresDespliegue {
-        doc /* Pergola, mesas, sillas y baules rugerizados de transporte para despliegue en campo de los operadores del PMP (Anexo I §1.3, RPdO-05) */
-        attribute masaKg : Masa;
-        attribute tiempoDespliegueMin : Tiempo;
-        attribute incluyePergolaMesasSillas : Boolean;
-    }
-
-    part def GrupoGeneradorAuxiliar {
-        doc /* Subsistema auxiliar de alimentacion electrica autonoma del Puesto de Mando Portable (Anexo I §1.3) */
+    part def AuxiliaresDesplieguePMP {
+        doc /* Subsistemas auxiliares de alimentacion electrica autonoma, pergola, mesas, sillas y baules rugerizados de transporte (Anexo I §1.3, RPdO-05) */
         attribute masaKg : Masa;
         attribute potenciaNominalWatts : Potencia;
         attribute autonomiaGeneradorHoras : Tiempo;
+        attribute tiempoDespliegueMin : Tiempo;
         port powerOutput : ElectricalPowerPort;
     }
 
@@ -160,7 +96,7 @@ package SubsistemaEstacionesControl {
 
     // --- Puesto de Mando Portable (PMP) ---
     part def PuestoMandoPortable {
-        doc /* Supervision tactica remota fuera de linea de vista (BLOS) con GUI Linux, 3 interfaces independientes y auxiliares de despliegue (Anexo I §1.3, ROPE-01..03, RPdO-01/05/06/07, RGEN-09) */
+        doc /* Puesto de Mando Portable fuera de linea de vista (BLOS) con 3 bloques literales del Anexo I §1.3: puesto de operacion, comunicaciones BLOS y auxiliares de despliegue (ROPE-01..03, RPdO-01/05/06/07, RGEN-09) */
 
         // Medidas de Eficacia (MoEs) de operacion remota del PMP
         attribute masaTotalPMPKg : Masa;
@@ -185,27 +121,19 @@ package SubsistemaEstacionesControl {
         attribute conmutacionNormalSigilosoActiva : Boolean;
         attribute conmutacionEnTodosLosModos : Boolean;
 
-        // Subpartes tipadas del PMP
-        part estacionTrabajoRugerizada : EstacionTrabajoRugerizada;
-        part pantallaTactilMision : PantallaTactilMision;
-        part interfazGraficaLinux : InterfazGraficaLinux;
-        part selectorModoDeteccionSigiloso : SelectorModoDeteccion; // Conmutacion modo deteccion NORMAL / SIGILOSO (RGEN-09)
-        part terminalRadioBLOS : TerminalRadioBLOSPMP;
-        part pergolaYAuxiliares : PergolaYAuxiliaresDespliegue;
-        part grupoGeneradorAuxiliar : GrupoGeneradorAuxiliar;
+        // 3 bloques internos literales del Anexo I §1.3
+        part puestoOperacion : PuestoOperacionPMP;
+        part enlaceRadioBLOS : EnlaceRadioBLOSPMP;
+        part auxiliaresDespliegue : AuxiliaresDesplieguePMP;
 
         // Puerto externo hacia SistemaComunicacionesEmbarcado (09_sistema_ugv.sysml)
         port rfPortBLOS : RFPort;
 
-        // Conexiones internas del PMP (mando C2, modo sigiloso, video, RF, bus y alimentacion)
-        connection c_pmp_c2 connect interfazGraficaLinux.outMandoC2 to terminalRadioBLOS.inMandoC2;
-        connection c_pmp_modo_sigiloso connect selectorModoDeteccionSigiloso.outComandoModoDeteccion to terminalRadioBLOS.inModoDeteccion;
-        connection c_pmp_video connect terminalRadioBLOS.outVideo360 to pantallaTactilMision.inVideo360;
-        connection c_pmp_rf connect terminalRadioBLOS.rfPort to rfPortBLOS;
-        connection c_pmp_bus_host connect estacionTrabajoRugerizada.dataBus to interfazGraficaLinux.hostBus;
-        connection c_pmp_pwr_estacion connect grupoGeneradorAuxiliar.powerOutput to estacionTrabajoRugerizada.powerInput;
-        connection c_pmp_pwr_pantalla connect grupoGeneradorAuxiliar.powerOutput to pantallaTactilMision.powerInput;
-        connection c_pmp_pwr_radio connect grupoGeneradorAuxiliar.powerOutput to terminalRadioBLOS.powerInput;
+        // 4 conexiones internas reales del PMP (datos C2/video/RGEN-09, RF BLOS y alimentacion)
+        connection c_pmp_datos connect puestoOperacion.dataBus to enlaceRadioBLOS.dataBus;
+        connection c_pmp_rf connect enlaceRadioBLOS.rfPort to rfPortBLOS;
+        connection c_pmp_pwr_puesto connect auxiliaresDespliegue.powerOutput to puestoOperacion.powerInput;
+        connection c_pmp_pwr_radio connect auxiliaresDespliegue.powerOutput to enlaceRadioBLOS.powerInput;
 
         // Satisfaccion formal unica de requisitos del PMP
         satisfy requirement : ReqSupervisionYModosPMP;
@@ -216,7 +144,7 @@ package SubsistemaEstacionesControl {
 
     // --- Consola Portable de Teleoperacion (CPT) ---
     part def ConsolaPortableCPT {
-        doc /* Consola Portable de Teleoperacion (dispositivo tipo tablet con joystick y botones) para teleoperacion cercana LOS independiente del PMP (Anexo I §1.3, ROPE-02, ROPE-03, RGEN-09) */
+        doc /* Consola Portable de Teleoperacion (dispositivo tipo tablet con joystick y botones) modelada como caja negra para teleoperacion cercana LOS independiente del PMP y conmutacion NORMAL/SIGILOSO (Anexo I §1.3, ROPE-02, ROPE-03, RGEN-09) */
 
         // Medidas de Eficacia (MoEs) de operacion remota de la CPT
         attribute masaTotalCPTKg : Masa;
@@ -233,19 +161,8 @@ package SubsistemaEstacionesControl {
         attribute conmutacionNormalSigilosoActiva : Boolean;
         attribute conmutacionEnTodosLosModos : Boolean;
 
-        // Subpartes tipadas de la CPT (arquitectura compacta de 3 bloques)
-        part mandosYPantalla : MandosYPantallaCPT;
-        part selectorModoDeteccionSigiloso : SelectorModoDeteccion; // Conmutacion modo deteccion NORMAL / SIGILOSO (RGEN-09)
-        part radioEnlaceLOS : RadioEnlaceLOSCPT;
-
         // Puerto externo hacia SistemaComunicacionesEmbarcado (09_sistema_ugv.sysml)
         port rfPortLOS : RFPort;
-
-        // Conexiones internas de la CPT (mandos, modo sigiloso, video y RF)
-        connection c_cpt_mando connect mandosYPantalla.outComandos to radioEnlaceLOS.inComandos;
-        connection c_cpt_modo_sigiloso connect selectorModoDeteccionSigiloso.outComandoModoDeteccion to radioEnlaceLOS.inModoDeteccion;
-        connection c_cpt_video connect radioEnlaceLOS.outVideo to mandosYPantalla.inVideo;
-        connection c_cpt_rf connect radioEnlaceLOS.rfPort to rfPortLOS;
 
         // Satisfaccion formal unica de requisitos de la CPT
         satisfy requirement : ReqTeleoperacionYVideoUAVCPT;

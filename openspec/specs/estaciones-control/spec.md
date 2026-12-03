@@ -6,28 +6,6 @@ Especificación estructural, de interconexión interna IBD, medidas de eficacia 
 
 ## Requirements
 
-### Requirement: Tipado completo de subpartes y conexiones internas de las estaciones de control
-El paquete `SubsistemaEstacionesControl` (`Modelos/06_estaciones_control.sysml`) SHALL tipar mediante `part def` todas las partes internas de `PuestoMandoPortable` (sin puertos mecánicos artificiales de chasis) y simplificar `ConsolaPortableCPT` a 3 bloques tipados, preservando los puertos de contorno `rfPortBLOS` y `rfPortLOS`.
-
-#### Scenario: Ausencia de partes sin tipar y CPT compacta de 3 bloques
-- **WHEN** se inspeccionan `PuestoMandoPortable` y `ConsolaPortableCPT` en `Modelos/06_estaciones_control.sysml`
-- **THEN** todas las declaraciones `part` MUST estar tipadas explícitamente (`PuestoMandoPortable` con `estacionTrabajoRugerizada : EstacionTrabajoRugerizada` sin `chassisMount`, `pantallaTactilMision : PantallaTactilMision`, `interfazGraficaLinux : InterfazGraficaLinux`, `selectorModoDeteccionSigiloso : SelectorModoDeteccion`, `terminalRadioBLOS : TerminalRadioBLOSPMP`, `pergolaYAuxiliares : PergolaYAuxiliaresDespliegue` y `grupoGeneradorAuxiliar : GrupoGeneradorAuxiliar`; y `ConsolaPortableCPT` con 3 bloques: `mandosYPantalla : MandosYPantallaCPT`, `selectorModoDeteccionSigiloso : SelectorModoDeteccion` y `radioEnlaceLOS : RadioEnlaceLOSCPT`).
-
-#### Scenario: Compatibilidad con SistemaUGV
-- **WHEN** `Modelos/09_sistema_ugv.sysml` instancia `puestoMando : PuestoMandoPortable` y `consolaCPT : ConsolaPortableCPT`
-- **THEN** los puertos `rfPortBLOS : RFPort` y `rfPortLOS : RFPort` y las conexiones de mando, vídeo y RF del PMP (`c_pmp_c2`, `c_pmp_video`, `c_pmp_rf`) y de la CPT (`c_cpt_mando`, `c_cpt_video`, `c_cpt_rf`) MUST mantenerse coherentes sin romper el ensamblado del SoI.
-
-### Requirement: Conexion del selector de modo de deteccion NORMAL/SIGILOSO en PMP y CPT (RGEN-09)
-Tanto `PuestoMandoPortable` como `ConsolaPortableCPT` SHALL conectar su parte `selectorModoDeteccionSigiloso : SelectorModoDeteccion` al transceptor de enlace de mando de la estación (`terminalRadioBLOS.inModoDeteccion` en PMP y `radioEnlaceLOS.inModoDeteccion` en CPT), cerrando en IBD las conexiones reales de mando, vídeo, bus y alimentación sin enlaces mecánicos artificiales.
-
-#### Scenario: Conexion de conmutacion sigilosa en PuestoMandoPortable
-- **WHEN** se inspecciona la arquitectura interna de `PuestoMandoPortable`
-- **THEN** MUST existir la conexión `c_pmp_modo_sigiloso` entre `selectorModoDeteccionSigiloso.outComandoModoDeteccion` y `terminalRadioBLOS.inModoDeteccion`, junto con el bus de datos (`estacionTrabajoRugerizada` → `interfazGraficaLinux`) y la alimentación eléctrica (`grupoGeneradorAuxiliar` → `estacionTrabajoRugerizada`, `pantallaTactilMision` y `terminalRadioBLOS`), sin ningún puerto `chassisMount` ni conexión mecánica artificial con `pergolaYAuxiliares`.
-
-#### Scenario: Conexion de conmutacion sigilosa en ConsolaPortableCPT
-- **WHEN** se inspecciona la arquitectura interna de `ConsolaPortableCPT`
-- **THEN** MUST existir las 4 conexiones directas: `c_cpt_mando` (`mandosYPantalla.outComandos` → `radioEnlaceLOS.inComandos`), `c_cpt_modo_sigiloso` (`selectorModoDeteccionSigiloso.outComandoModoDeteccion` → `radioEnlaceLOS.inModoDeteccion`), `c_cpt_video` (`radioEnlaceLOS.outVideo` → `mandosYPantalla.inVideo`) y `c_cpt_rf` (`radioEnlaceLOS.rfPort` → `rfPortLOS`).
-
 ### Requirement: Requisitos contractuales verificables con satisfaccion unica en SubsistemaEstacionesControl
 `SubsistemaEstacionesControl` SHALL definir y satisfacer en un único nivel jerárquico (sin `require constraint { true }` ni duplicados con otros paquetes) los requisitos contractuales verificables de PMP y CPT trazables a `Anexo I §1.3`, `ROPE-01..03`, `RPdO-01/05/06/07` y `RGEN-09`.
 
@@ -51,8 +29,19 @@ Tanto `PuestoMandoPortable` como `ConsolaPortableCPT` SHALL conectar su parte `s
 - **THEN** `PuestoMandoPortable` MUST exponer `masaTotalPMPKg : Masa`, `potenciaConsumoTotalWatts : Potencia`, `tiempoDesplieguePMPMin : Tiempo`, `autonomiaElectricaPMPHoras : Tiempo`, `alcanceOperacionBLOSKm : Longitud` y `latenciaMandoVideoMs : Tiempo`; y `ConsolaPortableCPT` MUST exponer `masaTotalCPTKg : Masa`, `potenciaConsumoTotalWatts : Potencia`, `autonomiaBateriaCPTHoras : Tiempo`, `alcanceOperacionLOSMetros : Longitud` y `latenciaMandoVideoMs : Tiempo`.
 
 ### Requirement: Vistas arquitectonicas propias de SubsistemaEstacionesControl en 11_vistas.sysml
-`Modelos/11_vistas.sysml` SHALL incorporar las vistas propias `vistaEstructuraEstacionesControl` (`GeneralView`), `vistaConexionesPMP` (`InterconnectionView`) y `vistaConexionesCPT` (`InterconnectionView`) utilizando nombres cualificados en `expose` (`SubsistemaEstacionesControl::...`), sin modificar la cabecera compartida de `import` ni alterar las vistas existentes.
+`Modelos/11_vistas.sysml` SHALL mantener las 2 vistas propias `vistaEstructuraEstacionesControl` (`GeneralView`) y `vistaConexionesPMP` (`InterconnectionView`) con `expose` cualificado (`SubsistemaEstacionesControl::...`), sin modificar la cabecera compartida ni el resto de vistas existentes.
 
 #### Scenario: Declaracion y renderizado de vistas de estaciones de control
-- **WHEN** se valida el modelo completo con Spec42 (`spec42 check Modelos` y renderizado de todas las vistas)
-- **THEN** las vistas `vistaEstructuraEstacionesControl`, `vistaConexionesPMP` y `vistaConexionesCPT` MUST renderizarse con 0 errores y 0 avisos junto al resto de vistas del proyecto.
+- **WHEN** se valida el modelo completo con Spec42 (`spec42 check Modelos` y `spec42 diagram Modelos --view <vista>`)
+- **THEN** `vistaEstructuraEstacionesControl`, `vistaConexionesPMP` y el 100 % del resto de vistas del repositorio MUST renderizarse con 0 errores y 0 avisos, sin existir una vista IBD vacía para `ConsolaPortableCPT`.
+
+### Requirement: Arquitectura minima literal del Anexo I §1.3 en SubsistemaEstacionesControl
+El paquete `SubsistemaEstacionesControl` (`Modelos/06_estaciones_control.sysml`) SHALL modelar el mínimo literal del `Anexo I §1.3` sin partes sin tipar: `PuestoMandoPortable` con 3 bloques tipados (`PuestoOperacionPMP`, `EnlaceRadioBLOSPMP`, `AuxiliaresDesplieguePMP`) y 4 conexiones reales, y `ConsolaPortableCPT` como caja negra sin subpartes internas, preservando `rfPortBLOS` y `rfPortLOS`.
+
+#### Scenario: Arquitectura minima literal del Anexo I §1.3
+- **WHEN** se inspeccionan `PuestoMandoPortable` y `ConsolaPortableCPT` en `Modelos/06_estaciones_control.sysml`
+- **THEN** `PuestoMandoPortable` MUST declarar exactamente 3 partes tipadas (`puestoOperacion : PuestoOperacionPMP`, `enlaceRadioBLOS : EnlaceRadioBLOSPMP`, `auxiliaresDespliegue : AuxiliaresDesplieguePMP`) conectadas mediante 4 enlaces reales (`c_pmp_datos`, `c_pmp_rf`, `c_pmp_pwr_puesto`, `c_pmp_pwr_radio`), y `ConsolaPortableCPT` MUST modelarse como caja negra con 0 subpartes internas.
+
+#### Scenario: Compatibilidad con SistemaUGV
+- **WHEN** `Modelos/09_sistema_ugv.sysml` instancia `puestoMando : PuestoMandoPortable` y `consolaCPT : ConsolaPortableCPT`
+- **THEN** los puertos externos `rfPortBLOS : RFPort` y `rfPortLOS : RFPort` MUST permanecer intactos sin romper el ensamblado del SoI ni las vistas `vistaConexionesSoI` y `vistaConexionesComunicaciones`.
