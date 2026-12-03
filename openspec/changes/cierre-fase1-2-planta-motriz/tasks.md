@@ -32,9 +32,9 @@ Cada bloque es un commit pequeño con mensaje de una línea. Tras cada uno, `spe
 
 ## 6. MoEs y requisitos derivados
 
-- [ ] 6.1 Comprobar con `grep -rn capacidadBateriaKWh Modelos` que no se usa fuera de `03_planta_motriz.sysml`.
-- [ ] 6.2 Atributos `masaSubsistemaKg`, `capacidadDepositoL`, `potenciaGeneracionKW`, `potenciaDescargaBateriaKW`; `capacidadBateriaKWh` a `Energia`.
-- [ ] 6.3 Requisitos derivados `ReqMasaPlantaMotriz`, `ReqCapacidadBateria`, `ReqCapacidadDeposito`, `ReqPotenciaGeneracion` y `ReqPotenciaDescargaBateria`, rotulados como derivados de diseño interno, y sus `satisfy`.
+- [x] 6.1 Comprobar con `grep -rn capacidadBateriaKWh Modelos` que no se usa fuera de `03_planta_motriz.sysml`.
+- [x] 6.2 Atributos `masaSubsistemaKg`, `capacidadDepositoL`, `potenciaGeneracionKW`, `potenciaDescargaBateriaKW`; `capacidadBateriaKWh` a `Energia`.
+- [x] 6.3 Requisitos derivados `ReqMasaPlantaMotriz`, `ReqCapacidadBateria`, `ReqCapacidadDeposito`, `ReqPotenciaGeneracion` y `ReqPotenciaDescargaBateria`, rotulados como derivados de diseño interno, y sus `satisfy`.
 
 ## 7. Flujo funcional del PMS
 
