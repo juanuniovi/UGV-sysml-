@@ -29,6 +29,7 @@ Motor HVO ──► Generador ──► Bus de potencia ──► Tracción (mot
 | :--- | :--- | :--- |
 | `PlantaMotrizHibrida` (caja blanca) | ✅ 8 `part def` tipadas, conexiones internas y vistas 10, 11 y 12 | Atributos de dimensionado (Fase 2) |
 | Puertos de contorno (`chassisMount`, `powerOutputTraction`, `powerOutputAvionics`, `powerOutputPayload`, `controlBus`) | ✅ Conectados por dentro y en `09_sistema_ugv.sysml` | — |
+| `powerOutputAuxiliar` (cabestrante de autorrecuperación, `RGEN-23`/`RGEN-26`; añadido el 2026-12-03, cambio `alimentacion-cabestrante-planta-motriz`) | ✅ Enlazado por dentro con `distribucionPotencia.salidaAuxiliar` (alta tensión) | Conexión con `barcaza.powerInputCabestrante` en `09_sistema_ugv.sysml`, pendiente del acuerdo del equipo (Issue #31). Tensión y potencia en el dimensionado |
 | `ReqPotenciaMinimaPlataforma` (`RLT1-09`, ≥ 140 kW) | Definido | **No tiene `satisfy`** |
 | `ReqExportacionEnergia` (`RGEN-19`, 120 kW) | Restricción vacía `{ true }` | Restricción real, `satisfy` y rotularlo como **OPCIONAL** (así figura en el pliego) |
 | `capacidadBateriaKWh : Real` | Sin tipo de `TiposBase` | Tipar con una magnitud de energía |
@@ -132,7 +133,7 @@ Sustituir la lista de nombres por bloques tipados, **conectados entre sí** y co
 2. **Bloques generales (`part def`)**: `DepositoCombustible`, `MotorCombustionBiocombustible`, `GeneradorElectrico`, `PackBateriasTraccion`, `UnidadDistribucionPotencia`, `ConvertidorBajaTension`, `GestionEnergiaPMS`, `ModuloExportacionPotencia`.
 3. **Quitar** `motoresElectricosTraccion` (decisión 1).
 4. **Conexiones internas**: depósito → motor → generador → distribución; baterías ↔ distribución; distribución → convertidor y exportación; PMS ↔ todos los bloques.
-5. **Enlaces con los enchufes de contorno**: distribución → `powerOutputTraction`, convertidor → `powerOutputAvionics`, exportación → `powerOutputPayload`, PMS → `controlBus`.
+5. **Enlaces con los enchufes de contorno**: distribución → `powerOutputTraction`, convertidor → `powerOutputAvionics`, exportación → `powerOutputPayload`, PMS → `controlBus` y, desde el 2026-12-03 (Issue #31), distribución → `powerOutputAuxiliar` (cabestrante).
 6. **Vistas**: Vista 10 (conexiones internas), Vista 11 (estructura) y Vista 12 (planta junto con los subsistemas que alimenta).
 7. **Validar con Spec42** (0 errores, 0 avisos).
 

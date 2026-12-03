@@ -44,12 +44,13 @@ package SubsistemaPlantaMotriz {
     }
 
     part def UnidadDistribucionPotencia {
-        doc /* Bus de alta tension que reune la potencia del generador y de las baterias y la reparte hacia traccion, baja tension y exportacion (RLT1-09). La energia regenerada en las frenadas vuelve desde el tren de rodaje por la salida de traccion hacia las baterias. */
+        doc /* Bus de alta tension que reune la potencia del generador y de las baterias y la reparte hacia traccion, baja tension, exportacion y la salida auxiliar del cabestrante de autorrecuperacion (RLT1-09, RGEN-23/26). La energia regenerada en las frenadas vuelve desde el tren de rodaje por la salida de traccion hacia las baterias. */
         port entradaGenerador : ElectricalPowerPort;
         port puertoBaterias : ElectricalPowerPort;
         port salidaTraccion : ElectricalPowerPort;
         port salidaBajaTension : ElectricalPowerPort;
         port salidaExportacion : ElectricalPowerPort;
+        port salidaAuxiliar : ElectricalPowerPort;    // Cabestrante de autorrecuperacion de la barcaza (RGEN-23, RGEN-26)
         port datosGestion : DataBusPort;
     }
 
@@ -101,6 +102,7 @@ package SubsistemaPlantaMotriz {
         port powerOutputTraction : ElectricalPowerPort;
         port powerOutputAvionics : ElectricalPowerPort;
         port powerOutputPayload : ElectricalPowerPort;
+        port powerOutputAuxiliar : ElectricalPowerPort; // Cabestrante de autorrecuperacion (RGEN-23, RGEN-26; Issue #31)
         port controlBus : DataBusPort;
 
         // Cadena de generacion termica (combustible -> eje -> electricidad)
@@ -126,6 +128,7 @@ package SubsistemaPlantaMotriz {
         binding b_salida_traccion bind powerOutputTraction = distribucionPotencia.salidaTraccion;
         binding b_salida_avionica bind powerOutputAvionics = convertidorBajaTension.salidaBajaTension;
         binding b_salida_carga bind powerOutputPayload = moduloExportacionPotencia.salidaPotencia;
+        binding b_salida_auxiliar bind powerOutputAuxiliar = distribucionPotencia.salidaAuxiliar;
         binding b_bus_control bind controlBus = gestionEnergiaPMS.busExterno;
     }
 
