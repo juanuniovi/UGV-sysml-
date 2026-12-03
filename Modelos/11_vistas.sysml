@@ -211,7 +211,7 @@ package VistasUGV {
 
     // Vista 15: Estructura del Subsistema de Estaciones de Control Remoto (BDD - @juanuniovi)
     view vistaEstructuraEstacionesControl : GeneralView {
-        doc /* Muestra la arquitectura estructural y puertos de PuestoMandoPortable (PMP), ConsolaPortableCPT (CPT) y todas sus subpartes tipadas (Anexo I §1.3, ROPE-01..03, RPdO-01/05/06/07, RGEN-09) */
+        doc /* Muestra la arquitectura minima literal del Anexo I §1.3: PuestoMandoPortable (3 bloques: puestoOperacion, enlaceRadioBLOS y auxiliaresDespliegue) y ConsolaPortableCPT como caja negra (ROPE-01..03, RPdO-01/05/06/07, RGEN-09) */
         expose SubsistemaEstacionesControl::*;
         filter @SysML::PartUsage or @SysML::PartDefinition
             or @SysML::PortUsage or @SysML::PortDefinition;
@@ -219,14 +219,8 @@ package VistasUGV {
 
     // Vista 16: Interconexiones internas del Puesto de Mando Portable - PMP (IBD - @juanuniovi)
     view vistaConexionesPMP : InterconnectionView {
-        doc /* Muestra las conexiones internas de mando C2, conmutacion NORMAL/SIGILOSO (RGEN-09), video 360/UAV, enlace RF BLOS, bus de estacion y alimentacion auxiliar del PMP */
+        doc /* Muestra los 3 bloques literales del PMP (puestoOperacion, enlaceRadioBLOS, auxiliaresDespliegue) y sus 4 conexiones reales de datos, RF BLOS y alimentacion (Anexo I §1.3, RGEN-09) */
         expose SubsistemaEstacionesControl::PuestoMandoPortable;
-    }
-
-    // Vista 17: Interconexiones internas de la Consola Portable de Teleoperacion - CPT (IBD - @juanuniovi)
-    view vistaConexionesCPT : InterconnectionView {
-        doc /* Muestra la arquitectura compacta de 3 bloques de la CPT (mandos y pantalla, selector NORMAL/SIGILOSO RGEN-09 y radio LOS) con sus 4 conexiones internas */
-        expose SubsistemaEstacionesControl::ConsolaPortableCPT;
     }
 
     // Vista 18: Estructura del Subsistema de Cargas de Pago Modulares (BDD - @juanuniovi)
