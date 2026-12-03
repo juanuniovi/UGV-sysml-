@@ -86,6 +86,7 @@ package SubsistemaPlantaMotriz {
     part def PlantaMotrizHibrida {
         attribute potenciaNominalKW : Potencia;
         attribute capacidadBateriaKWh : Real;
+        attribute potenciaExportacionKW : Potencia;   // Capacidad de exportacion a consumidores externos (RGEN-19)
 
         // Componentes funcionales
         part depositoCombustible : DepositoCombustible;
@@ -130,6 +131,10 @@ package SubsistemaPlantaMotriz {
         binding b_salida_carga bind powerOutputPayload = moduloExportacionPotencia.salidaPotencia;
         binding b_salida_auxiliar bind powerOutputAuxiliar = distribucionPotencia.salidaAuxiliar;
         binding b_bus_control bind controlBus = gestionEnergiaPMS.busExterno;
+
+        // Relaciones de satisfaccion unica de requisitos
+        satisfy requirement : ReqPotenciaMinimaPlataforma;
+        satisfy requirement : ReqExportacionEnergia;
     }
 
     requirement def ReqPotenciaMinimaPlataforma {
@@ -140,7 +145,7 @@ package SubsistemaPlantaMotriz {
 
     requirement def ReqExportacionEnergia {
         subject planta : PlantaMotrizHibrida;
-        doc /* Capacidad de exportacion de energia a consumidores externos de al menos 120 kW (RGEN-19). */
-        require constraint { true }
+        doc /* [OPCIONAL] El sistema de propulsion del vehiculo debera poder exportar energia a otros sistemas externos a la plataforma, con una capacidad de generacion de energia de 120 kW, como minimo (RGEN-19). */
+        require constraint { planta.potenciaExportacionKW >= 120.0 }
     }
 }

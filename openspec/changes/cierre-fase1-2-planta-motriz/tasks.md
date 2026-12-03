@@ -13,9 +13,9 @@ Cada bloque es un commit pequeño con mensaje de una línea. Tras cada uno, `spe
 
 ## 2. `RGEN-19` y `RLT1-09`
 
-- [ ] 2.1 Atributo `potenciaExportacionKW : Potencia` en `PlantaMotrizHibrida`.
-- [ ] 2.2 `ReqExportacionEnergia`: rótulo `[OPCIONAL]` y restricción `planta.potenciaExportacionKW >= 120.0`.
-- [ ] 2.3 `satisfy requirement : ReqPotenciaMinimaPlataforma;` y `satisfy requirement : ReqExportacionEnergia;` en `PlantaMotrizHibrida`.
+- [x] 2.1 Atributo `potenciaExportacionKW : Potencia` en `PlantaMotrizHibrida`.
+- [x] 2.2 `ReqExportacionEnergia`: rótulo `[OPCIONAL]` y restricción `planta.potenciaExportacionKW >= 120.0`.
+- [x] 2.3 `satisfy requirement : ReqPotenciaMinimaPlataforma;` y `satisfy requirement : ReqExportacionEnergia;` en `PlantaMotrizHibrida`.
 
 ## 3. `RGEN-12`
 
