@@ -100,7 +100,7 @@ package SubsistemaPlantaMotriz {
         attribute potenciaNominalKW : Potencia;
         attribute capacidadBateriaKWh : Energia;      // Energia del pack de traccion, en kWh
         attribute potenciaExportacionKW : Potencia;   // Capacidad de exportacion a consumidores externos (RGEN-19)
-        // Medidas de Efectividad (MoEs) del subsistema
+        // Medidas de Efectividad (MoEs) del subsistema (junto con capacidadBateriaKWh): sin umbral contractual, se fijaran en el dimensionado
         attribute masaSubsistemaKg : Masa;              // Masa total de la planta motriz instalada
         attribute capacidadDepositoL : Real;            // Volumen util del deposito de biocombustible, en litros
         attribute potenciaGeneracionKW : Potencia;      // Potencia electrica continua del grupo motor-generador
@@ -165,11 +165,6 @@ package SubsistemaPlantaMotriz {
         satisfy requirement : ReqExportacionEnergia;
         satisfy requirement : ReqRecargaBaterias;
         satisfy requirement : ReqMovilidadHibridaEnchufable;
-        satisfy requirement : ReqMasaPlantaMotriz;
-        satisfy requirement : ReqCapacidadBateria;
-        satisfy requirement : ReqCapacidadDeposito;
-        satisfy requirement : ReqPotenciaGeneracion;
-        satisfy requirement : ReqPotenciaDescargaBateria;
     }
 
     requirement def ReqPotenciaMinimaPlataforma {
@@ -194,37 +189,5 @@ package SubsistemaPlantaMotriz {
         subject planta : PlantaMotrizHibrida;
         doc /* [OPCIONAL] El sistema de propulsion hibrido permitira una movilidad hibrida enchufable, esto es, la recarga de las baterias tanto por medio del motor de combustion y la regeneracion de energia en las frenadas como enchufandolo en puntos de recarga (RGEN-18). */
         require constraint { planta.recargaPorMotorCombustion and planta.recargaPorFrenadaRegenerativa and planta.recargaEnchufable }
-    }
-
-    // --- Requisitos derivados de diseno interno (estimaciones de partida, se revisaran en el dimensionado) ---
-
-    requirement def ReqMasaPlantaMotriz {
-        subject planta : PlantaMotrizHibrida;
-        doc /* Requisito derivado de diseno interno (mas restrictivo que el pliego): la masa de la planta motriz instalada no superara 2500 kg, como presupuesto para respetar la tara de 3500-7000 kg (RLT1-06) y la masa en orden de mision <= 9000 kg (RLT1-08). */
-        require constraint { planta.masaSubsistemaKg <= 2500.0 }
-    }
-
-    requirement def ReqCapacidadBateria {
-        subject planta : PlantaMotrizHibrida;
-        doc /* Requisito derivado de diseno interno: el pack de traccion tendra al menos 100 kWh para cubrir la autonomia en modo puramente electrico de 2 h o 100 km (RGEN-15). */
-        require constraint { planta.capacidadBateriaKWh >= 100.0 }
-    }
-
-    requirement def ReqCapacidadDeposito {
-        subject planta : PlantaMotrizHibrida;
-        doc /* Requisito derivado de diseno interno: el deposito tendra al menos 200 L de biocombustible para cubrir la autonomia total de 8 h o 400 km (RGEN-14). */
-        require constraint { planta.capacidadDepositoL >= 200.0 }
-    }
-
-    requirement def ReqPotenciaGeneracion {
-        subject planta : PlantaMotrizHibrida;
-        doc /* Requisito derivado de diseno interno: el grupo motor-generador entregara al menos 150 kW continuos para sostener la potencia de propulsion (RLT1-09) y la exportacion opcional (RGEN-19) con apoyo de las baterias. */
-        require constraint { planta.potenciaGeneracionKW >= 150.0 }
-    }
-
-    requirement def ReqPotenciaDescargaBateria {
-        subject planta : PlantaMotrizHibrida;
-        doc /* Requisito derivado de diseno interno: en modo puramente electrico (RGEN-13) el pack de traccion podra entregar por si solo la potencia total de propulsion de 140 kW (RLT1-09). */
-        require constraint { planta.potenciaDescargaBateriaKW >= 140.0 }
     }
 }

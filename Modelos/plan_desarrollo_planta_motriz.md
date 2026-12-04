@@ -34,7 +34,7 @@ Motor HVO ──► Generador ──► Bus de potencia ──► Tracción (mot
 | `ReqPotenciaMinimaPlataforma` (`RLT1-09`, ≥ 140 kW) | ✅ Cita literal y `satisfy` en `PlantaMotrizHibrida` | — |
 | `ReqExportacionEnergia` (`RGEN-19`, OPCIONAL, ≥ 120 kW) | ✅ Rotulado `[OPCIONAL]`, `potenciaExportacionKW >= 120.0` y `satisfy` | — |
 | `ReqRecargaBaterias` (`RGEN-12`) y `ReqMovilidadHibridaEnchufable` (`RGEN-18`, OPCIONAL) | ✅ Definidos y satisfechos | — |
-| MoEs (`masaSubsistemaKg`, `capacidadBateriaKWh : Energia`, `capacidadDepositoL`, `potenciaGeneracionKW`, `potenciaDescargaBateriaKW`) | ✅ En `PlantaMotrizHibrida`, con 5 requisitos derivados de diseño interno (masa ≤ 2500 kg, batería ≥ 100 kWh, depósito ≥ 200 L, generación ≥ 150 kW, descarga ≥ 140 kW) | Revisar las cifras en el dimensionado (tensión del bus, química de batería, productos) |
+| MoEs (`masaSubsistemaKg`, `capacidadBateriaKWh : Energia`, `capacidadDepositoL`, `potenciaGeneracionKW`, `potenciaDescargaBateriaKW`) | ✅ En `PlantaMotrizHibrida`, sin umbral: los 5 requisitos estimados se retiraron (2026-12-04) por no proceder del pliego | Fijar valores en el dimensionado (tensión del bus, química de batería, productos) y, si hace falta, proponer requisitos derivados con su cálculo |
 | Flujo funcional del PMS | ✅ `GenerarYGestionarEnergia` (híbrido, eléctrico, regeneración, exportación, recarga externa) con `perform` en `PlantaMotrizHibrida` | — |
 | Especificaciones OpenSpec | ✅ `openspec/specs/planta-motriz/` | — |
 
