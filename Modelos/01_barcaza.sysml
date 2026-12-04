@@ -4,6 +4,28 @@ package SubsistemaBarcaza {
     private import TiposBase::*;
     private import Problema::*;
 
+    // --- Items de Flujo y Puertos Direccionales Internos - Fase 3 (Bloque 3B) ---
+
+    item def EsfuerzoTiroCabestrante {
+        doc /* Esfuerzo mecanico de tiro transmitido por el cabestrante motorizado hacia el bastidor durante autorrecuperacion (RGEN-23, RGEN-26) */
+        attribute fuerzaTiroKN : Fuerza;
+    }
+
+    item def EsfuerzoArrastreRemolque {
+        doc /* Esfuerzo mecanico de arrastre transmitido desde el gancho STANAG 4101 hacia el bastidor (RGEN-10, RLT1-14) */
+        attribute cargaArrastreKg : Masa;
+    }
+
+    port def PuertoTiroCabestrante {
+        doc /* Puerto direccional de transmision del esfuerzo de tiro desde el cabestrante al chasis */
+        out item esfuerzoTiro : EsfuerzoTiroCabestrante;
+    }
+
+    port def PuertoArrastreRemolque {
+        doc /* Puerto direccional de transmision del esfuerzo de arrastre desde el gancho STANAG 4101 al chasis */
+        out item esfuerzoArrastre : EsfuerzoArrastreRemolque;
+    }
+
     // --- Subcomponentes Estructurales ---
 
     part def ChasisProtegidoEnV {
@@ -15,9 +37,9 @@ package SubsistemaBarcaza {
         attribute anchuraTotalMm : Longitud;
         attribute alturaTotalMm : Longitud;
 
-        // Puertos de anclaje mecanico interno para subcomponentes propios
-        port anclajeCabestrante : MechanicalMountPort;
-        port anclajeGanchoRemolque : MechanicalMountPort;
+        // Puertos conjugados receptores de esfuerzos internos (Fase 3)
+        port entradaEsfuerzoCabestrante : ~PuertoTiroCabestrante;
+        port entradaEsfuerzoGancho : ~PuertoArrastreRemolque;
 
         // Puertos de montaje estructural propagados al contorno de la barcaza
         port rodajeMount : MechanicalMountPort;
@@ -36,8 +58,9 @@ package SubsistemaBarcaza {
         attribute potenciaConsumoKW : Potencia;
         attribute incluyePuntosEslingas : Boolean;
 
-        port anclajeChasis : MechanicalMountPort;
+        port salidaEsfuerzoChasis : PuertoTiroCabestrante;
         port powerInput : ElectricalPowerPort;
+        port controlInput : DataBusPort;
     }
 
     part def GanchoRemolqueSTANAG {
@@ -48,7 +71,7 @@ package SubsistemaBarcaza {
         attribute esEscamoteable : Boolean;
         attribute masaKg : Masa;
 
-        port anclajeChasis : MechanicalMountPort;
+        port salidaEsfuerzoChasis : PuertoArrastreRemolque;
     }
 
     // --- Flujo Funcional de Fase 2 (alineado con Problema::Func_SoportarYProteger) ---
@@ -185,12 +208,13 @@ package SubsistemaBarcaza {
         port interfazSuperiorCarga : MechanicalMountPort;
         port interfazTraseraCarga : MechanicalMountPort;
 
-        // Puerto de alimentacion electrica para el cabestrante motorizado (dependencia externa con Planta Motriz)
+        // Puertos de alimentacion electrica y control remoto del cabestrante motorizado
         port powerInputCabestrante : ElectricalPowerPort;
+        port controlCabestrante : DataBusPort;
 
-        // Conexiones estructurales internas (IBD)
-        connection c_chasis_cabestrante connect chasisProtegidoEnV.anclajeCabestrante to cabestranteAutoRecuperacion.anclajeChasis;
-        connection c_chasis_gancho connect chasisProtegidoEnV.anclajeGanchoRemolque to ganchoRemolqueSTANAG4101.anclajeChasis;
+        // Conexiones estructurales internas tipadas con direccion (IBD Fase 3)
+        connection c_chasis_cabestrante connect cabestranteAutoRecuperacion.salidaEsfuerzoChasis to chasisProtegidoEnV.entradaEsfuerzoCabestrante;
+        connection c_chasis_gancho connect ganchoRemolqueSTANAG4101.salidaEsfuerzoChasis to chasisProtegidoEnV.entradaEsfuerzoGancho;
 
         // Conexiones hacia los puertos de contorno de la barcaza
         connection c_barcaza_rodaje connect chasisProtegidoEnV.rodajeMount to rodajeMount;
@@ -200,6 +224,7 @@ package SubsistemaBarcaza {
         connection c_barcaza_carga_superior connect chasisProtegidoEnV.interfazSuperiorCarga to interfazSuperiorCarga;
         connection c_barcaza_carga_trasera connect chasisProtegidoEnV.interfazTraseraCarga to interfazTraseraCarga;
         connection c_barcaza_power_cabestrante connect powerInputCabestrante to cabestranteAutoRecuperacion.powerInput;
+        connection c_barcaza_ctrl_cabestrante connect controlCabestrante to cabestranteAutoRecuperacion.controlInput;
 
         // Asignacion funcional de Fase 2
         perform action soportarYProteger : SoportarYProtegerEstructura;
