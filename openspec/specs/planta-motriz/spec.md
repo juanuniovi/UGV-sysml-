@@ -132,20 +132,28 @@ La planta SHALL incluir `ReqMovilidadHibridaEnchufable` (`[OPCIONAL]`, `RGEN-18`
 - **WHEN** se inspecciona la vista de interconexión de la planta motriz
 - **THEN** MUST verse `fuelRefillInlet` enlazado con `depositoCombustible.bocaRepostaje`.
 
-### Requirement: MoEs y requisitos derivados de la planta motriz
-`PlantaMotrizHibrida` SHALL declarar `masaSubsistemaKg : Masa`, `capacidadDepositoL : Real`, `potenciaGeneracionKW : Potencia`, `potenciaDescargaBateriaKW : Potencia` y `capacidadBateriaKWh : Energia`, y SHALL satisfacer cinco requisitos derivados de diseño interno: masa ≤ 2500 kg, batería ≥ 100 kWh, depósito ≥ 200 L, generación ≥ 150 kW y descarga de batería ≥ 140 kW.
-
-#### Scenario: Rotulado de requisitos derivados
-- **WHEN** se inspecciona el `doc` de cada requisito derivado
-- **THEN** MUST rotularse como «Requisito derivado de diseño interno», citar la cláusula del pliego que lo motiva y no atribuirse a ella.
-
-#### Scenario: Partes internas sin dimensionado
-- **WHEN** se inspeccionan las ocho `part def` internas de la planta
-- **THEN** MUST seguir sin atributos de dimensionado; los nuevos atributos MUST estar solo en `PlantaMotrizHibrida`.
-
 ### Requirement: Flujo funcional del PMS
 El paquete SHALL definir `action def GenerarYGestionarEnergia`, alineada con `Problema::Func_GenerarYGestionarEnergia`, con acciones para el modo híbrido normal, el modo puramente eléctrico (`RGEN-13`), la regeneración en frenada (`RGEN-12`), la exportación (`RGEN-19`) y la recarga externa (`RGEN-18`), y `PlantaMotrizHibrida` SHALL ejecutarla con `perform action`.
 
 #### Scenario: Asignación funcional
 - **WHEN** se inspecciona `PlantaMotrizHibrida`
 - **THEN** MUST contener `perform action gestionarEnergia : GenerarYGestionarEnergia` con las cinco acciones.
+
+### Requirement: MoEs de la planta motriz sin umbral estimado
+`PlantaMotrizHibrida` SHALL declarar las medidas de efectividad `masaSubsistemaKg : Masa`, `capacidadDepositoL : Real`, `potenciaGeneracionKW : Potencia`, `potenciaDescargaBateriaKW : Potencia` y `capacidadBateriaKWh : Energia` sin umbral estimado. El paquete MUST NOT definir requisitos con umbrales que no procedan del pliego mientras no exista un dimensionado que los justifique.
+
+#### Scenario: Sin requisitos estimados
+- **WHEN** se buscan `ReqMasaPlantaMotriz`, `ReqCapacidadBateria`, `ReqCapacidadDeposito`, `ReqPotenciaGeneracion` y `ReqPotenciaDescargaBateria` en `Modelos/*.sysml`
+- **THEN** no MUST aparecer ninguna definición ni `satisfy`.
+
+#### Scenario: Medidas conservadas
+- **WHEN** se inspecciona `PlantaMotrizHibrida`
+- **THEN** MUST seguir declarando los cinco atributos con sus tipos de `TiposBase` (o `Real` para el depósito), sin ninguna restricción que los acote.
+
+#### Scenario: Requisitos del pliego intactos
+- **WHEN** se comparan con `main` los requisitos `ReqPotenciaMinimaPlataforma` (`RLT1-09`), `ReqExportacionEnergia` (`RGEN-19`), `ReqRecargaBaterias` (`RGEN-12`) y `ReqMovilidadHibridaEnchufable` (`RGEN-18`)
+- **THEN** su `doc`, su restricción y su `satisfy` MUST seguir sin cambios.
+
+#### Scenario: Partes internas sin dimensionado
+- **WHEN** se inspeccionan las ocho `part def` internas de la planta
+- **THEN** MUST seguir sin atributos de dimensionado; las medidas MUST estar solo en `PlantaMotrizHibrida`.

@@ -34,5 +34,5 @@
 
 ## 5. Cierre
 
-- [ ] 5.1 Archivar el cambio (`opsx-archive`).
+- [x] 5.1 Archivar el cambio (`opsx-archive`).
 - [ ] 5.2 Preguntar al autor si quiere fusionar en `main`, hacer `push` y borrar la rama.
