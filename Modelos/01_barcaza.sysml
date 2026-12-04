@@ -8,7 +8,8 @@ package SubsistemaBarcaza {
 
     part def ChasisProtegidoEnV {
         doc /* Casco inferior con geometria en V para deflexion de onda expansiva contra minas terrestres e IEDs y bastidor portante comun (RGEN-03, RGEN-28) */
-        attribute nivelProteccionSTANAG : Integer;
+        attribute tieneGeometriaCascoEnV : Boolean;
+        attribute nivelProteccionSTANAG : Integer; // Medida sin umbral contractual hasta dimensionado y catalogo
         attribute masaKg : Masa;
         attribute longitudTotalMm : Longitud;
         attribute anchuraTotalMm : Longitud;
@@ -29,7 +30,8 @@ package SubsistemaBarcaza {
 
     part def CabestranteAutoRecuperacion {
         doc /* Sistema de traccion mecanica motorizada para auto-rescate en pendientes y terreno farragoso, complementado con puntos de anclaje con eslingas (RGEN-23, RGEN-26) */
-        attribute capacidadTiroKN : Fuerza;
+        attribute esMotorizadoAutoRecuperacion : Boolean;
+        attribute capacidadTiroKN : Fuerza; // Medida sin umbral contractual hasta seleccion de catalogo y calculo
         attribute masaKg : Masa;
         attribute potenciaConsumoKW : Potencia;
         attribute incluyePuntosEslingas : Boolean;
@@ -68,14 +70,14 @@ package SubsistemaBarcaza {
 
     requirement def ReqProteccionCascoEnV {
         subject chasis : ChasisProtegidoEnV;
-        doc /* El chasis inferior debe incorporar geometria en V para desviar la onda de choque de minas e IEDs (RGEN-03). Requisito derivado de diseno interno (mas restrictivo que el pliego): nivel minimo STANAG >= 1 para fijar un umbral verificable de proteccion estructural. */
-        require constraint { chasis.nivelProteccionSTANAG >= 1 }
+        doc /* El chasis inferior debe incorporar geometria en V para desviar la onda de choque de minas e IEDs (RGEN-03). */
+        require constraint { chasis.tieneGeometriaCascoEnV }
     }
 
     requirement def ReqCabestranteAutoRecuperacion {
         subject cabestrante : CabestranteAutoRecuperacion;
-        doc /* Capacidad de auto-recuperacion del vehiculo mediante cabestrante motorizado y puntos de anclaje con eslingas (RGEN-23, RGEN-26). Requisito derivado de diseno interno (mas restrictivo que el pliego): fuerza de tiro minima >= 50.0 kN para garantizar margen de rescate sobre la masa maxima en orden de mision (9000 kg). */
-        require constraint { cabestrante.capacidadTiroKN >= 50.0 and cabestrante.incluyePuntosEslingas }
+        doc /* Capacidad de auto-recuperacion del vehiculo mediante cabestrante motorizado y puntos de anclaje con eslingas (RGEN-23, RGEN-26). */
+        require constraint { cabestrante.esMotorizadoAutoRecuperacion and cabestrante.incluyePuntosEslingas }
     }
 
     requirement def ReqGanchoSTANAG4101 {
@@ -122,23 +124,23 @@ package SubsistemaBarcaza {
     dependency from SR_EST_02 to Problema::Func_SoportarYProteger; // refina
 
     requirement <'SR-EST-03'> SR_EST_03 : SysReq {
-        doc /* El chasis protegido en V shall proporcionar un nivel de proteccion antiminas STANAG >= 1 (Requisito derivado de diseno interno, mas restrictivo que el pliego, para fijar umbral verificable de proteccion estructural). */
+        doc /* El chasis inferior shall incorporar geometria en V para deflexion de onda expansiva frente a minas e IEDs. */
         attribute :>> pliego = "RGEN-03";
         attribute :>> prioridad = "must";
         attribute :>> verificacion = "análisis o simulación";
         subject chasis : ChasisProtegidoEnV;
-        require constraint { chasis.nivelProteccionSTANAG >= 1 }
+        require constraint { chasis.tieneGeometriaCascoEnV }
     }
     dependency from SR_EST_03 to Problema::SN_PRO_01;              // derivado de
     dependency from SR_EST_03 to Problema::Func_SoportarYProteger; // refina
 
     requirement <'SR-EST-04'> SR_EST_04 : SysReq {
-        doc /* El cabestrante motorizado de autorrecuperacion shall proporcionar una fuerza de tiro >= 50.0 kN e incluir puntos de anclaje con eslingas (Requisito derivado de diseno interno, mas restrictivo que el pliego, para rescate sobre 9000 kg de masa en orden de mision). */
+        doc /* El sistema de recuperacion shall integrar un cabestrante motorizado de autorrecuperacion y puntos de anclaje con eslingas. */
         attribute :>> pliego = "RGEN-23";
         attribute :>> prioridad = "must";
         attribute :>> verificacion = "ensayo";
         subject cabestrante : CabestranteAutoRecuperacion;
-        require constraint { cabestrante.capacidadTiroKN >= 50.0 and cabestrante.incluyePuntosEslingas }
+        require constraint { cabestrante.esMotorizadoAutoRecuperacion and cabestrante.incluyePuntosEslingas }
     }
     dependency from SR_EST_04 to Problema::SN_LOG_01;              // derivado de
     dependency from SR_EST_04 to Problema::Func_SoportarYProteger; // refina
